@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Jogo da Velha</title>
+<meta name="description" content="Offline tic tac toe with a minimax opponent - fonts, art and audio all bundled locally.">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<script>
+/*
+ * Carrega o CSS e o JS com a versão que veio na URL.
+ *
+ * O servidor manda cache de dez anos para os arquivos do jogo. O index.html
+ * escapa porque a URL dele leva parâmetros, mas o script e o estilo não: uma
+ * correção no jogo não chegava a quem já tinha jogado uma vez. O `v` vem do
+ * filemtime do game.js, então muda sozinho a cada edição.
+ *
+ * document.write é o certo aqui: precisa ser síncrono e na ordem, senão o CSS
+ * chega depois da primeira pintura (tela piscando sem estilo) e o game.js pode
+ * rodar antes da ponte.
+ */
+(function () {
+    var v = new URLSearchParams(location.search).get('v');
+    window.__v = v ? '?v=' + encodeURIComponent(v) : '';
+    document.write('<link rel="stylesheet" href="assets/css/style.css' + window.__v + '">');
+}());
+</script>
+</head>
+<body>
+<div id="stage">
+
+  <!-- ============ MENU ============ -->
+  <section class="screen" id="menu">
+    <div id="title">TIC TAC T<span class="o">O</span><span>E</span></div>
+    <div class="row">
+      <div class="slot"><div class="card" id="mCard1"><div class="tile" id="mIcon1"></div><div class="name" id="mName1">Você</div></div></div>
+      <div class="mid">
+        <div id="vs">VS</div>
+        <!--
+          Sem botões aqui. O de escolher o oponente saiu porque, valendo aposta,
+          jogar contra si mesmo deixaria entregar a partida de propósito; o de
+          trocar símbolo saiu porque O sempre abre, e escolher o símbolo seria
+          escolher começar. A dificuldade quem define é o painel admin.
+        -->
+      </div>
+      <div class="slot"><div class="card" id="mCard2"><div class="tile" id="mIcon2"></div><div class="name" id="mName2">Player 2</div></div></div>
+    </div>
+    <div id="stake">
+      <span>Aposta <b id="stakeBet">--</b></span>
+      <span>Prêmio <b id="stakePrize">--</b></span>
+    </div>
+    <button class="btn" id="startBtn">Jogar</button>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section class="screen hidden" id="game">
+    <div id="timer">03:00</div>
+    <div class="slot">
+      <div class="card" id="gCard1"><div class="tile" id="gIcon1"></div>
+        <div class="name" id="gName1">Você</div></div>
+      <div class="turn" id="gTurn1">Sua vez</div>
+    </div>
+    <div id="board"></div>
+    <div class="slot">
+      <div class="card" id="gCard2"><div class="tile" id="gIcon2"></div>
+        <div class="name" id="gName2">Player 2</div></div>
+      <div class="turn" id="gTurn2">Vez do Player 2</div>
+      <div class="lvl" id="lvlTag"></div>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <div id="gear" class="away">
+    <button class="btn round" id="gearBtn">
+        <img src="assets/img/icon-gear.svg" alt="settings">
+    </button>
+    <div class="drawer">
+      <button class="btn round" id="soundBtn"></button>
+      <button class="btn round" id="exitBtn" title="Menu">
+        <img src="assets/img/icon-exit.svg" alt="back to menu">
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ RESULT ============ -->
+  <div id="overlay" class="hidden">
+    <div id="panel">
+      <div class="marks" id="panelMarks"></div>
+      <h2 id="panelTitle">You Win!</h2>
+      <div class="sub" id="panelSub">Nice move!</div>
+      <div id="payout"></div>
+      <div class="acts">
+        <!--
+          Cada partida consome a rodada apostada, então "de novo" volta para a
+          tela de aposta em vez de recomeçar de graça aqui dentro.
+        -->
+        <button class="btn" id="againBtn">Jogar de novo</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../_arcade/arcade-bridge.js"></script>
+<script>document.write('<scr' + 'ipt src="assets/js/game.js' + (window.__v || '') + '"><\/scr' + 'ipt>');</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Caça-Palavras</title>
+<meta name="description" content="Caça-palavras offline em português: 12 categorias, modo personalizado, 1 ou 2 jogadores.">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<script>
+/*
+ * Carrega CSS e JS com a versão que veio na URL do iframe.
+ *
+ * Os arquivos do jogo são servidos com cache de dez anos; sem a versão, uma
+ * correção não chega a quem já jogou uma vez. O `v` sai do filemtime no
+ * servidor, então muda sozinho a cada edição.
+ */
+(function () {
+    var v = new URLSearchParams(location.search).get('v');
+    window.__v = v ? '?v=' + encodeURIComponent(v) : '';
+    document.write('<link rel="stylesheet" href="assets/css/style.css' + window.__v + '">');
+}());
+</script>
+</head>
+<body>
+<div id="app">
+
+  <button id="btnSound" class="icobtn" title="Som"><img src="assets/img/icon-sound-on.svg" alt="som"></button>
+
+  <!-- ============================= MENU ============================= -->
+  <section id="menu" class="screen">
+    <div class="logo">
+      <div class="word">
+        <span>C</span><span>A</span>
+        <span class="lens"><b>Ç</b><img src="assets/img/magnifier.svg" alt=""></span>
+        <span>A</span>
+      </div>
+      <div class="pill">PALAVRAS</div>
+    </div>
+    <!--
+      Um caminho só. "2 Jogadores" saiu porque, valendo aposta, os dois lados
+      seriam a mesma pessoa; "Personalizado" saiu porque escolher as próprias
+      palavras é escolher a dificuldade da grade — e quem define isso agora é o
+      painel admin.
+    -->
+    <div id="stake">
+      <span>Aposta <b id="stakeBet">--</b></span>
+      <span>Prêmio <b id="stakePrize">--</b></span>
+    </div>
+    <div class="menubtns">
+      <button class="big" id="btn1p">Escolher tema</button>
+    </div>
+  </section>
+
+  <!-- ====================== DIFICULDADE + TEMA ====================== -->
+  <section id="setup" class="screen hidden">
+    <h2 class="sub">Escolha o tema</h2>
+    <!-- O nível é o que o admin configurou; mostrado, não escolhido. -->
+    <p class="msg" id="levelHint"></p>
+    <div class="catrow">
+      <button class="page" id="prevPage"><img src="assets/img/icon-arrow.svg" alt="anterior" style="transform:rotate(180deg)"></button>
+      <div id="cats"></div>
+      <button class="page" id="nextPage"><img src="assets/img/icon-arrow.svg" alt="próximo"></button>
+    </div>
+    <div id="dots" class="dots"></div>
+    <button class="ghost back">voltar</button>
+  </section>
+
+  <!-- ============================= JOGO ============================= -->
+  <section id="game" class="screen hidden">
+    <div id="topbar">
+      <div id="timer">10:00</div>
+      <!--
+        Só o tema. O nível saiu daqui: é ajuste da casa, não informação de
+        partida — anunciar "Difícil" no topo da tela só desanima quem já
+        apostou, e o jogador não tem o que fazer com esse dado.
+      -->
+      <div id="info"><b id="catName">Animais</b></div>
+      <div id="progress">0/12</div>
+    </div>
+
+    <div id="players" class="hidden">
+      <div class="pl" id="pl1">Jogador 1 <b>0</b></div>
+      <div class="pl" id="pl2">Jogador 2 <b>0</b></div>
+    </div>
+
+    <div id="boardWrap">
+      <button id="hintBtn">DICA ★★★</button>
+      <div id="boardBox">
+        <div id="board"></div>
+        <svg id="marks" viewBox="0 0 12 12" preserveAspectRatio="none"></svg>
+      </div>
+      <div id="flash"></div>
+    </div>
+
+    <div id="words"></div>
+
+    <div id="gamebtns">
+      <button class="icobtn" id="btnMenu" title="Menu"><img src="assets/img/icon-exit.svg" alt="menu"></button>
+    </div>
+  </section>
+
+  <!-- ============================ FIM ============================== -->
+  <div id="over" class="hidden">
+    <div class="panel">
+      <h2 id="overTitle">Você achou todas!</h2>
+      <p id="overSub">12 palavras em 03:41</p>
+      <p id="overPayout" class="payout"></p>
+      <p id="overSeed" class="seed">grade #0</p>
+      <div class="acts">
+        <button class="big" id="overAgain">Jogar de novo</button>
+        <button class="ghost" id="overMenu">Menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../_arcade/arcade-bridge.js"></script>
+<script>
+/* Mesma versão para todos os arquivos do jogo, na ordem original. */
+(function () {
+    var v = window.__v || '';
+    ['words', 'grid', 'audio', 'game'].forEach(function (nome) {
+        document.write('<scr' + 'ipt src="assets/js/' + nome + '.js' + v + '"><\/scr' + 'ipt>');
+    });
+}());
+</script>
+</body>
+</html>

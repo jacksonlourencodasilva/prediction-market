@@ -1,0 +1,4 @@
+ALTER TABLE public.market_bets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.wallet_transactions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.wallet_pix_charges ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.arcade_rounds ENABLE ROW LEVEL SECURITY;
