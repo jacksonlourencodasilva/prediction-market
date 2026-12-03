@@ -33,6 +33,8 @@ export function useLeaderboardTranslations() {
         return t('Economics')
       case 'tech':
         return t('Tech')
+      case 'arcade':
+        return t('Jogos')
       case 'overall':
       default:
         return t('All Categories')

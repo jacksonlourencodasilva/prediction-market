@@ -12,6 +12,10 @@ export function commentMetricsQueryKey(eventSlug: string) {
 }
 
 async function fetchCommentMetrics(eventSlug: string, communityApiUrl: string, signal?: AbortSignal) {
+  if (!communityApiUrl) {
+    return { comments_count: 0 }
+  }
+
   const url = new URL(`${communityApiUrl}/comments/metrics`)
   url.searchParams.set('event_slug', eventSlug)
 
@@ -29,6 +33,7 @@ export function useCommentMetrics(eventSlug: string) {
   return useQuery({
     queryKey: commentMetricsQueryKey(eventSlug),
     queryFn: ({ signal }) => fetchCommentMetrics(eventSlug, communityUrl, signal),
+    enabled: Boolean(communityUrl),
     staleTime: 1000 * 60,
     gcTime: 1000 * 60 * 5,
     retry: 2,

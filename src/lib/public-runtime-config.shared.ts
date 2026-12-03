@@ -28,26 +28,29 @@ export interface PublicRuntimeConfig {
   wsLiveDataUrl: string
 }
 
+// Instância standalone: não existe nenhum serviço externo da Kuest para consumir.
+// Todos os dados vêm do Postgres local, então as URLs ficam vazias e cada
+// consumidor desliga suas consultas quando a base está em branco.
 const NETWORK_SERVICE_URLS = {
   amoy: {
-    clobUrl: 'https://clob-staging.kuest.com',
-    communityUrl: 'https://community-staging.kuest.com',
-    dataUrl: 'https://data-api-staging.kuest.com',
-    gammaUrl: 'https://gamma-api-staging.kuest.com',
-    relayerUrl: 'https://relayer-staging.kuest.com',
-    subgraphsUrl: 'https://subgraphs-staging.kuest.com',
-    wsClobUrl: 'wss://ws-subscriptions-clob-staging.kuest.com',
-    wsLiveDataUrl: 'wss://ws-live-data-staging.kuest.com',
+    clobUrl: '',
+    communityUrl: '',
+    dataUrl: '',
+    gammaUrl: '',
+    relayerUrl: '',
+    subgraphsUrl: '',
+    wsClobUrl: '',
+    wsLiveDataUrl: '',
   },
   mainnet: {
-    clobUrl: 'https://clob.kuest.com',
-    communityUrl: 'https://community.kuest.com',
-    dataUrl: 'https://data-api.kuest.com',
-    gammaUrl: 'https://gamma-api.kuest.com',
-    relayerUrl: 'https://relayer.kuest.com',
-    subgraphsUrl: 'https://subgraphs.kuest.com',
-    wsClobUrl: 'wss://ws-subscriptions-clob.kuest.com',
-    wsLiveDataUrl: 'wss://ws-live-data.kuest.com',
+    clobUrl: '',
+    communityUrl: '',
+    dataUrl: '',
+    gammaUrl: '',
+    relayerUrl: '',
+    subgraphsUrl: '',
+    wsClobUrl: '',
+    wsLiveDataUrl: '',
   },
 } as const
 
@@ -58,25 +61,25 @@ function getNetworkServiceUrls(chainId: number) {
 const DEFAULT_AMOY_SERVICE_URLS = getNetworkServiceUrls(AMOY_CHAIN_ID)
 
 export const defaultPublicRuntimeConfig: PublicRuntimeConfig = {
-  assetsUrl: 'https://assets.kuest.com',
+  assetsUrl: '',
   clobUrl: DEFAULT_AMOY_SERVICE_URLS.clobUrl,
   commitSha: 'unknown',
   communityUrl: DEFAULT_AMOY_SERVICE_URLS.communityUrl,
-  createMarketUrl: 'https://create-market.kuest.com',
+  createMarketUrl: '',
   dataUrl: DEFAULT_AMOY_SERVICE_URLS.dataUrl,
-  escrowUrl: 'https://escrow.kuest.com',
+  escrowUrl: '',
   gammaUrl: DEFAULT_AMOY_SERVICE_URLS.gammaUrl,
-  geoblockUrl: 'https://geoblock.kuest.com',
+  geoblockUrl: '',
   isVercel: 'false',
   lifiIntegrator: DEFAULT_LIFI_INTEGRATOR,
-  notificationsUrl: 'https://notifications.kuest.com',
+  notificationsUrl: '',
   chainId: AMOY_CHAIN_ID,
   polygonRpcUrl: '',
-  polymarketGammaUrl: 'https://gamma-api.polymarket.com',
-  priceReferenceUrl: 'https://price-reference.kuest.com',
+  polymarketGammaUrl: '',
+  priceReferenceUrl: '',
   relayerUrl: DEFAULT_AMOY_SERVICE_URLS.relayerUrl,
   reownAppKitProjectId: '',
-  sdkDownloadUrl: 'https://sdk-download.kuest.com',
+  sdkDownloadUrl: '',
   sentryDsn: '',
   siteUrl: 'http://localhost:3000',
   subgraphsUrl: DEFAULT_AMOY_SERVICE_URLS.subgraphsUrl,

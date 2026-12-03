@@ -15,6 +15,7 @@ import { useCommentMetrics } from '@/app/[locale]/(platform)/event/[slug]/_hooks
 import { useLiveCommentsChannel } from '@/app/[locale]/(platform)/event/[slug]/_hooks/useLiveCommentsChannel'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
+import { usePublicRuntimeConfig } from '@/hooks/usePublicRuntimeConfig'
 
 const EventTopHolders = dynamic(() => import('@/app/[locale]/(platform)/event/[slug]/_components/EventTopHolders'), {
   loading: () => <Skeleton className="h-52" />,
@@ -47,6 +48,8 @@ function useCommentsCount(commentMetrics: ReturnType<typeof useCommentMetrics>['
 
 export default function EventTabs({ event, user, faqItems, initialTab = 'comments' }: EventTabsProps) {
   const { activeTab, setActiveTab } = useActiveTab(initialTab)
+  const { communityUrl } = usePublicRuntimeConfig()
+  const hasCommentsService = Boolean(communityUrl)
   const { data: commentMetrics } = useCommentMetrics(event.slug)
   const { status: liveCommentsStatus } = useLiveCommentsChannel({
     eventSlug: event.slug,
@@ -65,7 +68,13 @@ export default function EventTabs({ event, user, faqItems, initialTab = 'comment
         marketChannelStatus={marketChannelStatus}
       />
       <TabsContent value="comments" className="mt-0">
-        <EventComments event={event} user={user} />
+        {hasCommentsService ? (
+          <EventComments event={event} user={user} />
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Comentários indisponíveis: esta instância roda sem o serviço de comunidade.
+          </p>
+        )}
         <EventFaq items={faqItems} />
       </TabsContent>
       <TabsContent value="holders" className="mt-0">

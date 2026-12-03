@@ -14,6 +14,7 @@ import {
 import { useLeaderboardTranslations } from '@/app/[locale]/(platform)/leaderboard/_utils/leaderboardTranslations'
 import ProfileLink from '@/components/ProfileLink'
 import { buildPublicProfilePath } from '@/lib/platform-routing'
+import { normalizeAddress } from '@/lib/wallet'
 import { cn } from '@/lib/utils'
 
 interface LeaderboardListRowProps {
@@ -38,8 +39,11 @@ export default function LeaderboardListRow({
   const address = resolveLeaderboardProxyWallet(entry)
   const rawUsername = entry.userName || entry.xUsername || ''
   const isWalletAlias = rawUsername.startsWith('0x') && rawUsername.includes('...')
+  const isEmail = rawUsername.includes('@')
+  const isWalletAddress = !!normalizeAddress(rawUsername)
+  const hasDisplayName = !!rawUsername && !isWalletAlias && !isEmail && !isWalletAddress
   const username = (isWalletAlias && address ? address : rawUsername) || address || ''
-  const profileSlug = address || username
+  const profileSlug = hasDisplayName ? rawUsername : address || username
   const profileHref = profileSlug ? (buildPublicProfilePath(profileSlug) ?? undefined) : undefined
   const profitValue = Number(entry.pnl ?? 0)
   const volumeValue = Number(entry.vol ?? 0)

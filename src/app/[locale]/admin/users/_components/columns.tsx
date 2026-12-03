@@ -6,6 +6,7 @@ import { useExtracted } from 'next-intl'
 import type { DataTableColumnDef } from '@/lib/data-table'
 import type { SumsubStatus } from '@/lib/sumsub/types'
 
+import AdminUserBalanceCell from '@/app/[locale]/admin/users/_components/AdminUserBalanceCell'
 import ProfileLink from '@/components/ProfileLink'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -26,11 +27,15 @@ interface AdminUserRow {
   avatarUrl: string
   profileUrl: string
   created_at: string
+  balance_cents: number
   search_text: string
   sumsub_status: SumsubStatus
 }
 
-export function useAdminUsersColumns(sumsubActive = false): DataTableColumnDef<AdminUserRow>[] {
+export function useAdminUsersColumns(
+  sumsubActive = false,
+  onBalanceSaved: () => void = () => {},
+): DataTableColumnDef<AdminUserRow>[] {
   const t = useExtracted()
 
   const columns: DataTableColumnDef<AdminUserRow>[] = [
@@ -172,6 +177,28 @@ export function useAdminUsersColumns(sumsubActive = false): DataTableColumnDef<A
               <span className="italic">{t('hidden')}</span>
             )}
           </div>
+        )
+      },
+    },
+    {
+      accessorKey: 'balance_cents',
+      id: 'balance',
+      header: () => {
+        return <div className="h-auto p-0 text-xs font-medium text-muted-foreground uppercase">Saldo</div>
+      },
+      enableSorting: false,
+      cell: ({ row }) => {
+        const user = row.original
+        return (
+          <AdminUserBalanceCell
+            user={{
+              id: user.id,
+              username: user.username,
+              email: user.email,
+              balance_cents: Number(user.balance_cents ?? 0),
+            }}
+            onSaved={onBalanceSaved}
+          />
         )
       },
     },

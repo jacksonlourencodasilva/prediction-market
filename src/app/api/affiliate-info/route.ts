@@ -50,7 +50,7 @@ export async function GET() {
         if (shareBps) {
           const parsed = Number.parseInt(shareBps, 10)
           if (Number.isFinite(parsed) && parsed > 0) {
-            affiliateSharePercent = Math.round(parsed / 100)
+            affiliateSharePercent = parsed / 100
           }
         }
       }

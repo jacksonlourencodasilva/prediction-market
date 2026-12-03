@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 
 import { DEFAULT_ERROR_MESSAGE } from '@/lib/constants'
+import { isDataApiConfigured } from '@/lib/data-api/client'
 import { fetchTopHoldersFromDataApi } from '@/lib/data-api/holders'
 import { UserRepository } from '@/lib/db/queries/user'
 import { getPublicAssetUrl } from '@/lib/storage'
@@ -49,6 +50,10 @@ export async function GET(request: Request) {
 
   if (!conditionId) {
     return NextResponse.json({ error: 'Missing conditionId.' }, { status: 400 })
+  }
+
+  if (!isDataApiConfigured()) {
+    return NextResponse.json({ yesHolders: [], noHolders: [] })
   }
 
   try {

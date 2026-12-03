@@ -1,5 +1,5 @@
-function parseAdminWalletsEnv(value: string): string[] {
-  const trimmed = value.trim()
+function parseListEnv(value: string | undefined): string[] {
+  const trimmed = value?.trim()
 
   if (!trimmed) {
     return []
@@ -21,20 +21,24 @@ function parseAdminWalletsEnv(value: string): string[] {
 }
 
 let cachedAdminWallets: string[] | null = null
+let cachedAdminEmails: string[] | null = null
 
 function getAdminWallets(): string[] {
   if (cachedAdminWallets) {
     return cachedAdminWallets
   }
 
-  const envValue = process.env.ADMIN_WALLETS
-  if (!envValue) {
-    cachedAdminWallets = []
-    return cachedAdminWallets
+  cachedAdminWallets = parseListEnv(process.env.ADMIN_WALLETS)
+  return cachedAdminWallets
+}
+
+function getAdminEmails(): string[] {
+  if (cachedAdminEmails) {
+    return cachedAdminEmails
   }
 
-  cachedAdminWallets = parseAdminWalletsEnv(envValue)
-  return cachedAdminWallets
+  cachedAdminEmails = parseListEnv(process.env.ADMIN_EMAILS)
+  return cachedAdminEmails
 }
 
 export function isAdminWallet(address?: string | null): boolean {
@@ -43,4 +47,20 @@ export function isAdminWallet(address?: string | null): boolean {
   }
 
   return getAdminWallets().includes(address.toLowerCase())
+}
+
+export function isAdminEmail(email?: string | null): boolean {
+  if (!email) {
+    return false
+  }
+
+  return getAdminEmails().includes(email.toLowerCase())
+}
+
+export function isAdminUser(user?: { address?: string | null; email?: string | null } | null): boolean {
+  if (!user) {
+    return false
+  }
+
+  return isAdminWallet(user.address) || isAdminEmail(user.email)
 }

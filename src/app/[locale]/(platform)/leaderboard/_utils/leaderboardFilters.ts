@@ -9,6 +9,7 @@ export const CATEGORY_OPTIONS = [
   { value: 'weather', label: 'Weather', apiValue: 'WEATHER' },
   { value: 'economics', label: 'Economics', apiValue: 'ECONOMICS' },
   { value: 'tech', label: 'Tech', apiValue: 'TECH' },
+  { value: 'arcade', label: 'Jogos', apiValue: 'ARCADE' },
 ] as const
 
 export const PERIOD_OPTIONS = [

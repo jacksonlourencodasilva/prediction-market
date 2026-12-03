@@ -1,6 +1,6 @@
 'use server'
 
-import { eq } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { cookies } from 'next/headers'
 import { z } from 'zod'
 
@@ -143,7 +143,19 @@ function resolveUsernameAvailability(payload: unknown): boolean | null {
 async function fetchUsernameAvailability(username: string): Promise<UsernameAvailabilityResult> {
   const { dataUrl } = resolvePublicRuntimeEnv(process.env)
   if (!dataUrl) {
-    return { available: null, code: 'availability_unavailable' }
+    // Instalação local sem a API de comunidade: a disponibilidade do nome de
+    // usuário é conferida no próprio banco.
+    try {
+      const [existing] = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(sql`LOWER(${users.username})`, username.toLowerCase()))
+        .limit(1)
+      return existing ? { available: false, code: 'username_taken' } : { available: true }
+    } catch (error) {
+      console.error('Failed to check username availability', error)
+      return { available: null, code: 'availability_unavailable' }
+    }
   }
 
   const url = new URL('/profile/username-availability', dataUrl)

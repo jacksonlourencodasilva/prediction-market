@@ -125,14 +125,14 @@ export default function SettingsProfileContent({ user }: { user: User }) {
     const currentUsername = user.username?.trim() ?? ''
     const hasUsernameChange = username.length > 0 && username !== currentUsername
 
-    let shouldUpdateCommunity = hasUsernameChange || Boolean(selectedImageFile)
+    let shouldUpdateCommunity = Boolean(communityApiUrl) && (hasUsernameChange || Boolean(selectedImageFile))
     let forceCommunityAuthRefresh = false
 
     let communityUsername = username
     let updatedAvatarUrl: string | undefined
 
     try {
-      if (username.length > 0) {
+      if (communityApiUrl && username.length > 0) {
         try {
           const communityProfile = await fetchCommunityProfileByAddress({
             communityApiUrl,

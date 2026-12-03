@@ -169,5 +169,8 @@ export function baseUnitsToNumber(amount: bigint, decimals = 6): number {
   if (decimals <= 0) {
     return Number(amount)
   }
-  return Number(amount) / 10 ** decimals
+  const divisor = 10n ** BigInt(decimals)
+  const whole = amount / divisor
+  const remainder = amount % divisor
+  return Number(whole) + Number(remainder) / 10 ** decimals
 }

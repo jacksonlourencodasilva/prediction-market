@@ -52,6 +52,7 @@ export interface ThemeSiteSocialLinks {
 export interface ThemeSiteIdentity extends ThemeSiteSocialLinks {
   name: string
   description: string
+  hideDocsAndApi: boolean
   logoMode: ThemeSiteLogoMode
   logoSvg: string
   logoImagePath: string | null
@@ -77,7 +78,7 @@ function sanitizeDefaultLogo() {
 }
 
 export const DEFAULT_THEME_SITE_NAME = DEFAULT_SITE_NAME_FALLBACK
-const DEFAULT_THEME_SITE_DESCRIPTION = DEFAULT_SITE_DESCRIPTION_FALLBACK
+export const DEFAULT_THEME_SITE_DESCRIPTION = DEFAULT_SITE_DESCRIPTION_FALLBACK
 export const DEFAULT_THEME_SITE_LOGO_SVG = sanitizeDefaultLogo()
 export const DEFAULT_THEME_SITE_PWA_ICON_192_URL = '/images/pwa/default-icon-192.png'
 export const DEFAULT_THEME_SITE_PWA_ICON_512_URL = '/images/pwa/default-icon-512.png'
@@ -92,6 +93,7 @@ export function createDefaultThemeSiteIdentity(): ThemeSiteIdentity {
   return {
     name: DEFAULT_THEME_SITE_NAME,
     description: DEFAULT_THEME_SITE_DESCRIPTION,
+    hideDocsAndApi: false,
     logoMode: 'svg',
     logoSvg,
     logoImagePath: null,

@@ -34,7 +34,7 @@ export function getKuestSupportSettings(settings?: SettingsMap | null) {
   const group = settings?.[KUEST_SUPPORT_SETTINGS_GROUP]
 
   return {
-    enabled: parseBoolean(group?.[KUEST_SUPPORT_ENABLED_KEY]?.value, true),
+    enabled: parseBoolean(group?.[KUEST_SUPPORT_ENABLED_KEY]?.value, false),
     position: parseKuestSupportPosition(group?.[KUEST_SUPPORT_POSITION_KEY]?.value),
   }
 }

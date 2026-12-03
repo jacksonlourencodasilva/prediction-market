@@ -26,7 +26,7 @@ export default function AdminUsersTable() {
     handlePageSizeChange,
     sumsubActive,
   } = useAdminUsersTable()
-  const columns = useAdminUsersColumns(sumsubActive)
+  const columns = useAdminUsersColumns(sumsubActive, retry)
 
   function handleSortChangeWithTranslation(column: string | null, order: 'asc' | 'desc' | null) {
     if (column === null || order === null) {

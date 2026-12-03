@@ -16,6 +16,7 @@ interface AdminUserRow {
   avatarUrl: string
   profileUrl: string
   created_at: string
+  balance_cents: number
   search_text: string
   sumsub_status: SumsubStatus
 }

@@ -126,7 +126,7 @@ export default function LeaderboardClient({ initialFilters }: { initialFilters: 
   const biggestWinsQuery = useQuery({
     queryKey: ['leaderboard-biggest-wins', leaderboardApiUrl, biggestWinsCategory, biggestWinsPeriod],
     queryFn: ({ signal }) => fetchBiggestWins(leaderboardApiUrl, biggestWinsCategory, biggestWinsPeriod, signal),
-    enabled: Boolean(leaderboardApiUrl),
+    enabled: Boolean(leaderboardApiUrl) && filters.category !== 'arcade',
     staleTime: LEADERBOARD_STALE_TIME,
     gcTime: LEADERBOARD_GC_TIME,
     placeholderData: keepPreviousData,
@@ -135,7 +135,7 @@ export default function LeaderboardClient({ initialFilters }: { initialFilters: 
     retry: 1,
   })
 
-  const biggestWins = biggestWinsQuery.data ?? []
+  const biggestWins = filters.category === 'arcade' ? [] : (biggestWinsQuery.data ?? [])
   const isBiggestWinsLoading = biggestWinsQuery.isPending || biggestWinsQuery.isPlaceholderData
 
   useEffect(

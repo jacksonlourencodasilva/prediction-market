@@ -33,6 +33,7 @@ export const UserRepository = {
       const result = await db
         .select({
           id: users.id,
+          address: users.address,
           deposit_wallet_address: users.deposit_wallet_address,
           username: users.username,
           image: users.image,
@@ -43,6 +44,8 @@ export const UserRepository = {
           or(
             eq(sql`LOWER(${users.username})`, normalizedUsername),
             eq(sql`LOWER(${users.deposit_wallet_address})`, normalizedUsername),
+            eq(sql`LOWER(${users.email})`, normalizedUsername),
+            eq(sql`LOWER(${users.address})`, normalizedUsername),
           ),
         )
         .limit(1)
@@ -55,7 +58,8 @@ export const UserRepository = {
 
       const data = {
         id: rawData.id,
-        deposit_wallet_address: rawData.deposit_wallet_address,
+        address: rawData.address,
+        deposit_wallet_address: rawData.deposit_wallet_address || rawData.address,
         username: rawData.username!,
         image: rawData.image ? getPublicAssetUrl(rawData.image) : '',
         created_at: rawData.created_at,

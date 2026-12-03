@@ -8,7 +8,7 @@ import { nextCookies } from 'better-auth/next-js'
 import { customSession, siwe, twoFactor } from 'better-auth/plugins'
 import { createPublicClient, http } from 'viem'
 
-import { isAdminWallet } from '@/lib/admin'
+import { isAdminUser } from '@/lib/admin'
 import { AffiliateRepository } from '@/lib/db/queries/affiliate'
 import { db } from '@/lib/drizzle'
 import { resolvePublicRuntimeEnv } from '@/lib/public-runtime-config.shared'
@@ -30,6 +30,24 @@ const siteUrlObject = new URL(SITE_URL)
 const SIWE_DOMAIN = siteUrlObject.host
 const SIWE_EMAIL_DOMAIN = siteUrlObject.hostname || 'kuest.com'
 const BUILD_ONLY_BETTER_AUTH_SECRET = 'runtime-env-only-build-placeholder-secret-32-chars-minimum'
+const LOOPBACK_HOSTNAMES = new Set(['localhost', '127.0.0.1', '::1', '[::1]'])
+
+/**
+ * Em desenvolvimento o site é aberto tanto em `localhost` quanto em
+ * `127.0.0.1`, mas o Better Auth recusa requisições cuja origem não bate com a
+ * `baseURL`. Libera o outro endereço de loopback somente quando o site já é
+ * local: produção continua com uma origem só.
+ */
+function resolveTrustedOrigins(siteUrl: URL) {
+  const origins = [siteUrl.origin]
+
+  if (LOOPBACK_HOSTNAMES.has(siteUrl.hostname)) {
+    const port = siteUrl.port ? `:${siteUrl.port}` : ''
+    origins.push(`http://localhost${port}`, `http://127.0.0.1${port}`)
+  }
+
+  return origins
+}
 
 function resolveBetterAuthSecret() {
   if (process.env.BETTER_AUTH_SECRET?.trim()) {
@@ -134,11 +152,15 @@ export const auth = betterAuth({
   appName: DEFAULT_THEME_SITE_NAME,
   secret: resolveBetterAuthSecret(),
   baseURL: SITE_URL,
+  trustedOrigins: resolveTrustedOrigins(siteUrlObject),
   advanced: {
     database: {
       generateId: false,
       joins: true,
     },
+  },
+  emailAndPassword: {
+    enabled: true,
   },
   databaseHooks: {
     user: {
@@ -198,7 +220,7 @@ export const auth = betterAuth({
           email,
           settings,
           image: user.image ? getPublicAssetUrl(user.image) : '',
-          is_admin: isAdminWallet(user.name),
+          is_admin: isAdminUser({ address: user.name, email }),
         },
         session,
       }

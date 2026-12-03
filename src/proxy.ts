@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server'
 import createMiddleware from 'next-intl/middleware'
 import { NextResponse } from 'next/server'
 
-import { isAdminWallet } from '@/lib/admin'
+import { isAdminUser } from '@/lib/admin'
 import { auth } from '@/lib/auth'
 
 import { routing } from './i18n/routing'
@@ -46,6 +46,12 @@ export default async function proxy(request: NextRequest) {
   const pathname = stripLocale(url.pathname, pathnameLocale)
   const locale = resolveRequestLocale(pathnameLocale)
 
+  // Esta instalação não tem posições onchain: o antigo portfólio de shares é
+  // substituído pela carteira em reais, para não existirem duas mecânicas.
+  if (pathname === '/portfolio' || pathname.startsWith('/portfolio/')) {
+    return NextResponse.redirect(new URL(withLocale('/wallet', locale), request.url))
+  }
+
   const isProtected = protectedPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
 
   if (!isProtected) {
@@ -61,7 +67,7 @@ export default async function proxy(request: NextRequest) {
   }
 
   if (pathname.startsWith('/admin')) {
-    if (!isAdminWallet(session.user?.name)) {
+    if (!isAdminUser({ address: session.user?.name, email: session.user?.email })) {
       return NextResponse.redirect(new URL(withLocale('/', locale), request.url))
     }
   }
@@ -70,5 +76,7 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!api|trpc|_next|_vercel|.*\\..*).*)'],
+  // `ability` fica de fora: são os motores dos jogos (arquivos e API), servidos
+  // fora do locale. Passar pelo next-intl os reescreveria para /<locale>/ability.
+  matcher: ['/((?!api|trpc|ability|_next|_vercel|.*\\..*).*)'],
 }

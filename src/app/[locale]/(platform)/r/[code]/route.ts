@@ -28,7 +28,7 @@ export async function GET(request: Request, context: { params: Promise<{ code: s
   const { data: affiliate } = await AffiliateRepository.getAffiliateByReference(code)
   const redirectTarget = resolveRedirectTarget(request)
 
-  if (!affiliate) {
+  if (!affiliate || !affiliate.affiliate_code) {
     return createRelativeRedirect('/')
   }
 

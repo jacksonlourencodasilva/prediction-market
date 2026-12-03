@@ -19,6 +19,7 @@ import {
 import { toast } from '@/components/ui/toast'
 import { useIsMobile } from '@/hooks/useIsMobile'
 import { usePwaInstall } from '@/hooks/usePwaInstall'
+import { useSiteIdentity } from '@/hooks/useSiteIdentity'
 import { Link } from '@/i18n/navigation'
 
 function relatedTargetIsWithin(ref: React.RefObject<HTMLElement | null>, relatedTarget: EventTarget | null) {
@@ -102,6 +103,7 @@ function useHoverDropdownMenu(enableHoverOpen: boolean) {
 
 export default function HeaderDropdownUserMenuGuest() {
   const t = useExtracted()
+  const site = useSiteIdentity()
   const isMobile = useIsMobile()
   const { canShowInstallUi, isIos, isPrompting, requestInstall } = usePwaInstall()
   const enableHoverOpen = !isMobile
@@ -160,21 +162,23 @@ export default function HeaderDropdownUserMenuGuest() {
             {t('Leaderboard')}
           </DropdownMenuLinkItem>
 
-          <DropdownMenuLinkItem
-            render={
-              <Link
-                href="/docs/api-reference"
-                target="_blank"
-                prefetch={false}
-                rel="noreferrer"
-                className="flex w-full items-center gap-1.5"
-              />
-            }
-            className="py-2 text-sm font-semibold text-foreground"
-          >
-            <UnplugIcon className="size-4 text-pink-500" />
-            {t('APIs')}
-          </DropdownMenuLinkItem>
+          {!site.hideDocsAndApi && (
+            <DropdownMenuLinkItem
+              render={
+                <Link
+                  href="/docs/api-reference"
+                  target="_blank"
+                  prefetch={false}
+                  rel="noreferrer"
+                  className="flex w-full items-center gap-1.5"
+                />
+              }
+              className="py-2 text-sm font-semibold text-foreground"
+            >
+              <UnplugIcon className="size-4 text-pink-500" />
+              {t('APIs')}
+            </DropdownMenuLinkItem>
+          )}
 
           {canShowInstallUi && (
             <DropdownMenuItem
@@ -198,12 +202,14 @@ export default function HeaderDropdownUserMenuGuest() {
 
           <DropdownMenuSeparator />
 
-          <DropdownMenuLinkItem
-            render={<Link href="/docs" target="_blank" prefetch={false} data-testid="header-docs-link" />}
-            className="py-2 text-sm font-semibold text-muted-foreground"
-          >
-            {t('Documentation')}
-          </DropdownMenuLinkItem>
+          {!site.hideDocsAndApi && (
+            <DropdownMenuLinkItem
+              render={<Link href="/docs" target="_blank" prefetch={false} data-testid="header-docs-link" />}
+              className="py-2 text-sm font-semibold text-muted-foreground"
+            >
+              {t('Documentation')}
+            </DropdownMenuLinkItem>
+          )}
           <DropdownMenuLinkItem
             render={<Link href="/tos" data-testid="header-terms-link" />}
             className="py-2 text-sm font-semibold text-muted-foreground"

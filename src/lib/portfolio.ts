@@ -1,4 +1,4 @@
-import { buildDataApiUrl, getDataApiUrl } from '@/lib/data-api/client'
+import { buildDataApiUrl, getDataApiUrl, isDataApiConfigured } from '@/lib/data-api/client'
 import { normalizeAddress } from '@/lib/wallet'
 
 export interface PortfolioSnapshot {
@@ -130,6 +130,23 @@ export async function fetchPortfolioSnapshot(userAddress?: string | null): Promi
   }
 
   try {
+    if (!isDataApiConfigured()) {
+      try {
+        const response = await fetch(`/api/portfolio/snapshot?user=${encodeURIComponent(userAddress ?? '')}`)
+        if (response.ok) {
+          const data = await response.json()
+          return {
+            positionsValue: toNumber(data?.positionsValue),
+            profitLoss: toNumber(data?.profitLoss),
+            predictions: toNumber(data?.predictions),
+            biggestWin: toNumber(data?.biggestWin),
+          }
+        }
+      } catch {
+        // ignore
+      }
+      return defaultSnapshot
+    }
     const dataApiUrl = getDataApiUrl()
     const valueUrl = `${dataApiUrl}/value?user=${encodeURIComponent(address)}`
     const tradedUrl = `${dataApiUrl}/traded?user=${encodeURIComponent(address)}`

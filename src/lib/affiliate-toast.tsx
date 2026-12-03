@@ -3,7 +3,7 @@ import { HandCoinsIcon } from 'lucide-react'
 import { toast } from '@/components/ui/toast'
 
 const AFFILIATE_TOAST_COOLDOWN_MS = 12_000
-let lastAffiliateToastAt = 0
+const lastAffiliateToastAt = new Map<string, number>()
 
 type AffiliateToastContext = 'link' | 'embed'
 
@@ -32,10 +32,11 @@ export function maybeShowAffiliateToast({
   }
 
   const now = Date.now()
-  if (now - lastAffiliateToastAt < AFFILIATE_TOAST_COOLDOWN_MS) {
+  const lastShownAt = lastAffiliateToastAt.get(affiliateCode) ?? 0
+  if (now - lastShownAt < AFFILIATE_TOAST_COOLDOWN_MS) {
     return
   }
-  lastAffiliateToastAt = now
+  lastAffiliateToastAt.set(affiliateCode, now)
 
   const percentLabel = `${formatSharePercent(affiliateSharePercent)}%`
   const description =

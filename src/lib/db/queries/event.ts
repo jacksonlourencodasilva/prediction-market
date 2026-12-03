@@ -38,8 +38,7 @@ import type {
 
 import { DEFAULT_LOCALE, NON_DEFAULT_LOCALES } from '@/i18n/locales'
 import { cacheTags } from '@/lib/cache-tags'
-import { resolveClobUrl } from '@/lib/clob'
-import { EVENT_PRICES_TIMEOUT_MS, fetchOutcomePrices, isPrerenderAbortError } from '@/lib/clob-event-prices'
+import { fetchOutcomePrices } from '@/lib/clob-event-prices'
 import { OUTCOME_INDEX } from '@/lib/constants'
 import {
   CRYPTO_CADENCE_ROUTES,
@@ -81,7 +80,6 @@ import {
 import { buildPublicEventListVisibilityCondition, HIDE_FROM_NEW_TAG_SLUG } from '@/lib/event-visibility'
 import { resolveSportsSection } from '@/lib/events-routing'
 import { resolveDisplayPrice } from '@/lib/market-chance'
-import { resolvePublicRuntimeEnv } from '@/lib/public-runtime-config.shared'
 import {
   isSportsAuxiliaryEventSlug,
   SPORTS_AUXILIARY_SLUG_SQL_REGEX,
@@ -101,12 +99,6 @@ const MAX_SPORTS_FEED_EVENT_LIMIT = 256
 const SPORTS_FEED_EVENT_QUERY_CACHE_VERSION = 2
 const RELATED_EVENT_CANDIDATE_LIMIT = 64
 const RELATED_EVENT_RESULT_LIMIT = 3
-
-interface LastTradePriceEntry {
-  token_id: string
-  price: string
-  side: 'BUY' | 'SELL'
-}
 
 function resolveSeriesEventDirection(outcomeText: string | null | undefined): 'up' | 'down' | null {
   if (!outcomeText) {
@@ -231,23 +223,6 @@ function isMoneylineMarketForAdminList(input: {
   return marketText.includes(' draw ') || marketText.includes(' moneyline ') || marketText.includes(' match winner ')
 }
 
-function normalizeTradePrice(value: string | undefined) {
-  if (!value) {
-    return null
-  }
-  const parsed = Number(value)
-  if (!Number.isFinite(parsed)) {
-    return null
-  }
-  if (parsed < 0) {
-    return 0
-  }
-  if (parsed > 1) {
-    return 1
-  }
-  return parsed
-}
-
 function invertPrice(value: number | null) {
   if (value == null) {
     return null
@@ -298,45 +273,10 @@ function resolveMarketDisplayPrice(
 }
 
 async function fetchLastTradePrices(tokenIds: string[]): Promise<Map<string, number>> {
-  const uniqueTokenIds = Array.from(new Set(tokenIds.filter(Boolean)))
-
-  if (!uniqueTokenIds.length) {
-    return new Map()
-  }
-
-  const endpoint = `${resolveClobUrl(resolvePublicRuntimeEnv(process.env).clobUrl)}/last-trades-prices`
-  const lastTradeMap = new Map<string, number>()
-
-  try {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify(uniqueTokenIds.map((tokenId) => ({ token_id: tokenId }))),
-      signal: AbortSignal.timeout(EVENT_PRICES_TIMEOUT_MS),
-    })
-
-    if (!response.ok) {
-      return lastTradeMap
-    }
-
-    const payload = (await response.json()) as LastTradePriceEntry[]
-    payload.forEach((entry) => {
-      const normalized = normalizeTradePrice(entry?.price)
-      if (normalized != null && entry?.token_id) {
-        lastTradeMap.set(entry.token_id, normalized)
-      }
-    })
-  } catch (error) {
-    if (!isPrerenderAbortError(error) && !(error instanceof Error && error.name === 'TimeoutError')) {
-      console.error('Failed to fetch last trades prices', error)
-    }
-    return lastTradeMap
-  }
-
-  return lastTradeMap
+  // Parimutuel não tem livro de ofertas: o preço exibido é sempre a fatia do
+  // pool, calculado em fetchOutcomePrices. Não existe "último negócio".
+  void tokenIds
+  return new Map()
 }
 
 interface ListEventsProps {

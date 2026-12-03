@@ -345,7 +345,7 @@ function FooterNavigation({ links }: { links: FooterExternalLink[] }) {
   const t = useExtracted()
   const site = useSiteIdentity()
   const platformLinks = [
-    { href: '/docs/api-reference' as Route, label: t('APIs') },
+    ...(site.hideDocsAndApi ? [] : [{ href: '/docs/api-reference' as Route, label: t('APIs') }]),
     { href: '/leaderboard' as Route, label: t('Leaderboard') },
     { href: '/activity' as Route, label: t('Activity') },
   ]
@@ -422,10 +422,14 @@ function FooterBottom({ socialLinks }: { socialLinks: FooterExternalLink[] }) {
           <Link href="/tos" className="transition-colors hover:text-foreground">
             {t('Terms of Use')}
           </Link>
-          <span aria-hidden="true">·</span>
-          <Link href="/docs" className="transition-colors hover:text-foreground">
-            {t('Docs')}
-          </Link>
+          {site.hideDocsAndApi ? null : (
+            <>
+              <span aria-hidden="true">·</span>
+              <Link href="/docs" className="transition-colors hover:text-foreground">
+                {t('Docs')}
+              </Link>
+            </>
+          )}
         </div>
       </div>
 

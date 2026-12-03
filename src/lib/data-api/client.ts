@@ -4,6 +4,15 @@ import {
   resolvePublicRuntimeEnv,
 } from '@/lib/public-runtime-config.shared'
 
+export function isDataApiConfigured() {
+  const dataApiUrl =
+    typeof window !== 'undefined'
+      ? normalizePublicRuntimeEnvValue(window.__PUBLIC_RUNTIME_CONFIG__?.dataUrl, defaultPublicRuntimeConfig.dataUrl)
+      : resolvePublicRuntimeEnv(process.env).dataUrl
+
+  return Boolean(dataApiUrl)
+}
+
 export function getDataApiUrl() {
   const dataApiUrl =
     typeof window !== 'undefined'

@@ -41,6 +41,7 @@ export const users = pgTable(
       sql`LOWER(${table.username}) extensions.gin_trgm_ops`,
     ),
     referredByUserIdIdx: index('idx_users_referred_by_user_id').on(table.referred_by_user_id),
+    affiliateCodeUniqueIdx: uniqueIndex('idx_users_affiliate_code').on(table.affiliate_code).where(sql`${table.affiliate_code} IS NOT NULL`),
   }),
 )
 

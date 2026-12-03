@@ -1,7 +1,7 @@
 import { MICRO_UNIT } from '@/lib/constants'
 
 const DEFAULT_LOCALE = 'en-US'
-const DEFAULT_CURRENCY = 'USD'
+const DEFAULT_CURRENCY = 'BRL'
 
 const priceFormatter = new Intl.NumberFormat(DEFAULT_LOCALE, {
   minimumFractionDigits: 0,
@@ -16,6 +16,7 @@ const sharesFormatter = new Intl.NumberFormat(DEFAULT_LOCALE, {
 export const usdFormatter = new Intl.NumberFormat(DEFAULT_LOCALE, {
   style: 'currency',
   currency: DEFAULT_CURRENCY,
+  currencyDisplay: 'narrowSymbol',
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 })
@@ -164,6 +165,7 @@ function getUsdFormatter(min: number, max: number) {
   const formatter = new Intl.NumberFormat(DEFAULT_LOCALE, {
     style: 'currency',
     currency: DEFAULT_CURRENCY,
+    currencyDisplay: 'narrowSymbol',
     minimumFractionDigits: min,
     maximumFractionDigits: max,
   })
@@ -231,6 +233,16 @@ export function formatCurrency(value: number | null | undefined, options: Curren
     .map((part) => part.value)
     .join('')
     .trim()
+}
+
+export function formatBrlFromCents(cents: number | null | undefined) {
+  const numeric = Number(cents)
+  const safeCents = Number.isFinite(numeric) ? numeric : 0
+
+  return formatCurrency(safeCents / 100, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
 }
 
 export function formatSignedCurrency(
@@ -301,16 +313,16 @@ export function formatPercent(value: number, options: PercentFormatOptions = {})
 
 export function formatVolume(volume: number): string {
   if (!Number.isFinite(volume) || volume < 0) {
-    return '$0'
+    return 'R$0'
   }
 
   if (volume >= MICRO_UNIT) {
-    return `$${(volume / MICRO_UNIT).toFixed(1)}M`
+    return `R$${(volume / MICRO_UNIT).toFixed(1)}M`
   }
   if (volume >= 1_000) {
-    return `$${(volume / 1_000).toFixed(0)}k`
+    return `R$${(volume / 1_000).toFixed(0)}k`
   }
-  return `$${volume.toFixed(0)}`
+  return `R$${volume.toFixed(0)}`
 }
 
 const COMPACT_THRESHOLD = 100_000
@@ -345,11 +357,11 @@ export function formatCompactCurrency(value: number) {
   const abs = Math.abs(value)
   if (abs >= COMPACT_MILLION) {
     const compact = (abs / COMPACT_MILLION).toFixed(1).replace(/\.0$/, '')
-    return `${value < 0 ? '-' : ''}$${compact}M`
+    return `${value < 0 ? '-' : ''}R$${compact}M`
   }
   if (abs >= COMPACT_THRESHOLD) {
     const compact = Math.round(abs / 1_000).toLocaleString(DEFAULT_LOCALE)
-    return `${value < 0 ? '-' : ''}$${compact}k`
+    return `${value < 0 ? '-' : ''}R$${compact}k`
   }
 
   return formatCurrency(value)

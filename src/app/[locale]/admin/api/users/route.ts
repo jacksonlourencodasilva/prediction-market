@@ -2,10 +2,11 @@ import type { NextRequest } from 'next/server'
 
 import { NextResponse } from 'next/server'
 
-import { isAdminWallet } from '@/lib/admin'
+import { isAdminUser } from '@/lib/admin'
 import { DEFAULT_ERROR_MESSAGE } from '@/lib/constants'
 import { SumsubRepository } from '@/lib/db/queries/sumsub'
 import { UserRepository } from '@/lib/db/queries/user'
+import { getWalletBalancesByUserIds } from '@/lib/parimutuel'
 import { buildPublicProfilePath, buildUsernameProfilePath } from '@/lib/platform-routing'
 import resolveSiteUrl from '@/lib/site-url'
 import { getPublicAssetUrl } from '@/lib/storage'
@@ -80,6 +81,7 @@ export async function GET(request: NextRequest) {
     )
 
     const baseProfileUrl = resolveSiteUrl(process.env)
+    const balances = await getWalletBalancesByUserIds((data ?? []).map((user) => user.id))
 
     const transformedUsers = (data ?? []).map((user) => {
       const created = new Date(user.created_at)
@@ -111,13 +113,14 @@ export async function GET(request: NextRequest) {
 
       return {
         ...user,
-        is_admin: isAdminWallet(user.address),
+        is_admin: isAdminUser({ address: user.address, email: user.email }),
         avatarUrl: user.image ? getPublicAssetUrl(user.image) : '',
         referred_by_display: referredDisplay,
         referred_by_profile_url: referredProfile,
         created_label: createdLabel,
         profileUrl: profilePath ? `${baseProfileUrl}${profilePath}` : null,
         created_at: user.created_at,
+        balance_cents: balances.get(user.id) ?? 0,
         search_text: searchText,
         sumsub_status: sumsubStatuses.get(user.id) ?? 'not_started',
       }
