@@ -1,5 +1,6 @@
 import {
   ensureRuntimeContext,
+  getRuntimeContext,
   proxyPgsoftAsset,
   resolveRuntimeContext,
   runtimeCookie,
@@ -23,9 +24,9 @@ function refererPgid(request: Request) {
 }
 
 /** Reemite o cookie quando o runtime atendeu com um id vencido ou ausente. */
-function withRuntimeCookie(response: Response, id: string) {
+function withRuntimeCookie(response: Response, runtime: Awaited<ReturnType<typeof ensureRuntimeContext>>) {
   const headers = new Headers(response.headers)
-  headers.append('Set-Cookie', runtimeCookie(id))
+  headers.append('Set-Cookie', runtimeCookie(runtime))
 
   return new Response(response.body, { status: response.status, headers })
 }
@@ -67,7 +68,8 @@ async function handle(request: Request, params: Promise<{ path: string[] }>) {
 
   const asset = await proxyPgsoftAsset(request, path.join('/'), runtime)
 
-  return ids.includes(runtime.id) ? asset : withRuntimeCookie(asset, runtime.id)
+  const hasCookie = ids.some((value) => getRuntimeContext(value)?.id === runtime.id)
+  return hasCookie ? asset : withRuntimeCookie(asset, runtime)
 }
 
 export async function GET(request: Request, context: { params: Promise<{ path: string[] }> }) {

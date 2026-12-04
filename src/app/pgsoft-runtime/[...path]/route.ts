@@ -40,7 +40,7 @@ export async function GET(request: Request, context: { params: Promise<{ path: s
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'no-store',
-        'Set-Cookie': runtimeCookie(runtime.id),
+        'Set-Cookie': runtimeCookie(runtime),
       },
     })
   } catch (error) {

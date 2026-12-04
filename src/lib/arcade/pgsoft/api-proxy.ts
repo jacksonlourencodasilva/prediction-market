@@ -10,6 +10,9 @@ import { UserRepository } from '@/lib/db/queries/user'
 import { currentBalanceCents, resolveRuntimeContext, rewriteBalancePayload, runtimeCookieIds } from './runtime'
 
 const PATH_PATTERN = /^(?:web-api|game-api)\/[A-Za-z0-9._/-]+$|^what-is-my-ip$/
+// Atraso mínimo aplicado às respostas proxied, para evitar a corrida de timing
+// do motor da PG Soft (GameWallet/Get chegando cedo demais vs. assets).
+const PROXY_DELAY_MS = Number(process.env.PGSOFT_PROXY_DELAY_MS ?? 2000)
 const MAX_BODY_BYTES = 1_048_576
 const FORWARDED_HEADERS = ['accept', 'accept-language', 'content-type', 'authorization']
 
@@ -38,6 +41,10 @@ export async function proxyPgsoftRequest(request: Request, path: string) {
   const context = resolveRuntimeContext(runtimeCookieIds(request), authority)
   if (!context) {
     return errorResponse('PocketGames runtime session is unavailable.', 502)
+  }
+
+  if (PROXY_DELAY_MS > 0) {
+    await new Promise((resolve) => setTimeout(resolve, PROXY_DELAY_MS))
   }
 
   const search = new URL(request.url).search

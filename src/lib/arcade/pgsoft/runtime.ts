@@ -54,10 +54,46 @@ function purgeExpired() {
   }
 }
 
+/** Codifica o contexto no próprio cookie (base64url), para que o runtime sobreviva a processos serverless (Vercel) sem estado em memória. */
+function encodeContext(context: RuntimeContext) {
+  return Buffer.from(JSON.stringify(context)).toString('base64url')
+}
+
+function decodeContext(value: string): RuntimeContext | null {
+  try {
+    const json = Buffer.from(value, 'base64url').toString('utf8')
+    const parsed = JSON.parse(json) as RuntimeContext
+    if (
+      parsed &&
+      typeof parsed.id === 'string' &&
+      typeof parsed.pgid === 'string' &&
+      typeof parsed.publicAuthority === 'string' &&
+      typeof parsed.expiresAt === 'number'
+    ) {
+      return parsed
+    }
+
+    return null
+  } catch {
+    return null
+  }
+}
+
 export function getRuntimeContext(id: string | undefined) {
   if (!id) {
     return null
   }
+
+  const decoded = decodeContext(id)
+  if (decoded) {
+    if (decoded.expiresAt <= Date.now()) {
+      return null
+    }
+
+    return decoded
+  }
+
+  // Fallback para ids antigos (UUID) armazenados apenas em memória.
   const context = contexts.get(id)
   if (!context || context.expiresAt <= Date.now()) {
     contexts.delete(id)
@@ -83,9 +119,9 @@ export function runtimeCookieIds(request: Request) {
     .map((part) => part.slice(prefix.length))
 }
 
-/** `Set-Cookie` do runtime (httpOnly, 1h, path raiz para os assets do jogo). */
-export function runtimeCookie(id: string) {
-  return `${RUNTIME_COOKIE}=${id}; Path=/; Max-Age=3600; HttpOnly; SameSite=Lax`
+/** `Set-Cookie` do runtime (httpOnly, 1h, path raiz para os assets do jogo). O valor é o contexto codificado em base64url, para não depender de estado em memória. */
+export function runtimeCookie(context: RuntimeContext) {
+  return `${RUNTIME_COOKIE}=${encodeContext(context)}; Path=/; Max-Age=3600; HttpOnly; SameSite=Lax`
 }
 
 /**
@@ -171,7 +207,6 @@ function apiInterceptor(apiHost: string, publicAuthority: string) {
   const hosts = JSON.stringify([apiHost.toLowerCase(), authority, apiSubdomain])
 
   return `(function(){const w=window,k="__kuestPgApiInterceptor";if(w[k]===1)return;Object.defineProperty(w,k,{value:1});
-console.error("INTERCEPTOR INIT, H="+JSON.stringify(${hosts}),"A="+location.hostname);
 const H=${hosts},A=location.hostname.toLowerCase();
 function map(v){try{const u=new URL(String(v),location.href);const h=u.hostname.toLowerCase();
 if(H.indexOf(h)<0&&H.indexOf(u.host.toLowerCase())<0&&h!==A&&!h.endsWith("."+A))return null;
