@@ -161,7 +161,14 @@ export async function ensureRuntimeContext(
  * o saldo antes de a resposta chegar ao jogo.
  */
 function apiInterceptor(apiHost: string, publicAuthority: string) {
-  const hosts = JSON.stringify([apiHost.toLowerCase(), publicAuthority.toLowerCase()])
+  const authority = publicAuthority.toLowerCase()
+  // O motor da PG Soft deriva o host da API prefixando `api.` ao domínio raiz
+  // do documento (ex.: localhost -> api.localhost, 1q-mu.vercel.app -> api.vercel.app).
+  // Adicionamos esse subdomínio à lista para que o interceptor o capture.
+  const parts = authority.split('.')
+  const root = parts.length >= 2 ? parts.slice(-2).join('.') : authority
+  const apiSubdomain = `api.${root}`
+  const hosts = JSON.stringify([apiHost.toLowerCase(), authority, apiSubdomain])
 
   return `(function(){const w=window,k="__kuestPgApiInterceptor";if(w[k]===1)return;Object.defineProperty(w,k,{value:1});
 const H=${hosts},A=location.hostname.toLowerCase();
