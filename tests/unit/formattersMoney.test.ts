@@ -71,16 +71,16 @@ describe('money/price formatters', () => {
     expect(formatSharePriceLabel(-0.01)).toBe('0¢')
     expect(formatSharePriceLabel(0.01)).toBe('1¢')
     expect(formatSharePriceLabel('0.5')).toBe('50¢')
-    expect(formatSharePriceLabel(1)).toBe('$1.00')
-    expect(formatSharePriceLabel(12.345, { currencyDigits: 1 })).toBe('$12.3')
+    expect(formatSharePriceLabel(1)).toBe('R$1.00')
+    expect(formatSharePriceLabel(12.345, { currencyDigits: 1 })).toBe('R$12.3')
   })
 
   it('formatDollarValueLabel formats sub-dollar totals as cents', () => {
     expect(formatDollarValueLabel(null)).toBe('—')
     expect(formatDollarValueLabel(0.001)).toBe('0.1¢')
     expect(formatDollarValueLabel(0.01)).toBe('1¢')
-    expect(formatDollarValueLabel(1)).toBe('$1.00')
-    expect(formatDollarValueLabel(12.345)).toBe('$12.35')
+    expect(formatDollarValueLabel(1)).toBe('R$1.00')
+    expect(formatDollarValueLabel(12.345)).toBe('R$12.35')
   })
 
   it('formatAmountInputValue normalizes to 2 decimals and omits zeros', () => {
@@ -103,10 +103,10 @@ describe('money/price formatters', () => {
   })
 
   it('formatVolume handles negatives and scales', () => {
-    expect(formatVolume(-1)).toBe('$0')
-    expect(formatVolume(999)).toBe('$999')
-    expect(formatVolume(1000)).toBe('$1k')
-    expect(formatVolume(1_000_000)).toBe('$1.0M')
+    expect(formatVolume(-1)).toBe('R$0')
+    expect(formatVolume(999)).toBe('R$999')
+    expect(formatVolume(1000)).toBe('R$1k')
+    expect(formatVolume(1_000_000)).toBe('R$1.0M')
   })
 
   it('formatDate and formatTimeAgo are deterministic enough', () => {
