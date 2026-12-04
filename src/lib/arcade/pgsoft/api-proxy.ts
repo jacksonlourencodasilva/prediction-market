@@ -44,11 +44,6 @@ export async function proxyPgsoftRequest(request: Request, path: string) {
     return errorResponse('PocketGames runtime session is unavailable.', 502)
   }
 
-  const delay = PROXY_DELAY_MS
-  if (delay > 0) {
-    await new Promise((resolve) => setTimeout(resolve, delay))
-  }
-
   const search = new URL(request.url).search
   const headers: Record<string, string> = {
     ...forwardedHeaders(request),
@@ -81,6 +76,11 @@ export async function proxyPgsoftRequest(request: Request, path: string) {
 
   const contentType = upstream.headers.get('content-type') ?? 'application/octet-stream'
   const buffer = await upstream.arrayBuffer()
+
+  const delay = PROXY_DELAY_MS
+  if (delay > 0) {
+    await new Promise((resolve) => setTimeout(resolve, delay))
+  }
 
   if (contentType.includes('application/json')) {
     try {
