@@ -171,6 +171,7 @@ function apiInterceptor(apiHost: string, publicAuthority: string) {
   const hosts = JSON.stringify([apiHost.toLowerCase(), authority, apiSubdomain])
 
   return `(function(){const w=window,k="__kuestPgApiInterceptor";if(w[k]===1)return;Object.defineProperty(w,k,{value:1});
+console.error("INTERCEPTOR INIT, H="+JSON.stringify(${hosts}),"A="+location.hostname);
 const H=${hosts},A=location.hostname.toLowerCase();
 function map(v){try{const u=new URL(String(v),location.href);const h=u.hostname.toLowerCase();
 if(H.indexOf(h)<0&&H.indexOf(u.host.toLowerCase())<0&&h!==A&&!h.endsWith("."+A))return null;
