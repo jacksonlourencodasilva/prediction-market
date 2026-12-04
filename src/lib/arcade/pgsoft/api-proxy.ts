@@ -14,7 +14,7 @@ const PATH_PATTERN = /^(?:web-api|game-api)\/[A-Za-z0-9._/-]+$|^what-is-my-ip$/
 // motor da PG Soft (GameWallet/Get chegando cedo demais vs. assets). O valor
 // pode ser ajustado por endpoint via env PGSOFT_PROXY_DELAY_MS (default 2000).
 const PROXY_DELAY_MS = Number(process.env.PGSOFT_PROXY_DELAY_MS ?? 2000)
-const GAME_WALLET_DELAY_MS = Number(process.env.PGSOFT_GAME_WALLET_DELAY_MS ?? 6000)
+const VERIFY_SESSION_DELAY_MS = Number(process.env.PGSOFT_VERIFY_SESSION_DELAY_MS ?? 8000)
 const MAX_BODY_BYTES = 1_048_576
 const FORWARDED_HEADERS = ['accept', 'accept-language', 'content-type', 'authorization']
 
@@ -45,7 +45,7 @@ export async function proxyPgsoftRequest(request: Request, path: string) {
     return errorResponse('PocketGames runtime session is unavailable.', 502)
   }
 
-  const delay = path.endsWith('GameWallet/Get') ? GAME_WALLET_DELAY_MS : PROXY_DELAY_MS
+  const delay = path.includes('verifySession') ? VERIFY_SESSION_DELAY_MS : PROXY_DELAY_MS
   if (delay > 0) {
     await new Promise((resolve) => setTimeout(resolve, delay))
   }
