@@ -78,5 +78,9 @@ export default async function proxy(request: NextRequest) {
 export const config = {
   // `ability` fica de fora: são os motores dos jogos (arquivos e API), servidos
   // fora do locale. Passar pelo next-intl os reescreveria para /<locale>/ability.
-  matcher: ['/((?!api|trpc|ability|_next|_vercel|.*\\..*).*)'],
+  // O runtime da PG Soft (`pgsoft-*`, proxy de `web-api`/`game-api` e assets do
+  // jogo) também é servido na raiz, sem locale.
+  matcher: [
+    '/((?!api|trpc|ability|_next|_vercel|web-api|game-api|what-is-my-ip|pgsoft-runtime|pgsoft-assets|loader|shared|.*\\..*).*)',
+  ],
 }

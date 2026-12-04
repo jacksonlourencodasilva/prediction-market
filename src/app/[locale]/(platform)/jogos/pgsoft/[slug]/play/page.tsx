@@ -2,20 +2,20 @@ import { connection } from 'next/server'
 
 import { Link } from '@/i18n/navigation'
 import { getPgsoftGame } from '@/lib/arcade/pgsoft/catalog'
-import { resolvePgsoftDemoUrl } from '@/lib/arcade/pgsoft/launch'
 
 /**
- * Slot PG Soft rodando no documento oficial de trial.
+ * Slot PG Soft no runtime local.
  *
- * A URL é resolvida a cada abertura (`GetTrialLaunchURLHTML`) porque a sessão
- * de demo nasce ali e expira: nada de cachear o documento.
+ * O documento oficial é servido por `/<pgid>/index.html` no nosso domínio; as chamadas `web-api`/`game-api` passam pelo proxy
+ * `/web-api/**` e `/game-api/**`, que reescreve o saldo com o valor da
+ * carteira Kuest.
  */
 export const instant = false
 
 const LANGUAGES: Record<string, string> = {
-  pt: 'pt',
-  en: 'en',
-  es: 'es',
+  pt: 'pt-BR',
+  en: 'en-US',
+  es: 'es-ES',
 }
 
 export default async function PgsoftPlayPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
@@ -35,29 +35,7 @@ export default async function PgsoftPlayPage({ params }: { params: Promise<{ loc
     )
   }
 
-  let launchUrl: string | null = null
-  try {
-    launchUrl = await resolvePgsoftDemoUrl(game.pgid, LANGUAGES[locale] ?? 'pt')
-  } catch (error) {
-    console.error('PG Soft demo launch failed', {
-      slug,
-      reason: error instanceof Error ? error.message : 'unknown',
-    })
-  }
-
-  if (!launchUrl) {
-    return (
-      <div className="container grid max-w-md gap-4 py-10">
-        <Link className="text-sm text-muted-foreground hover:underline" href={`/jogos/pgsoft/${slug}`}>
-          ← {game.name}
-        </Link>
-        <h1 className="text-xl font-bold">Demo indisponível agora</h1>
-        <p className="text-sm text-muted-foreground">
-          A PG Soft não liberou a sessão de trial deste jogo. Tente novamente em alguns instantes.
-        </p>
-      </div>
-    )
-  }
+  const language = LANGUAGES[locale] ?? 'pt-BR'
 
   return (
     <div className="fixed inset-0 z-50 bg-background">
@@ -77,7 +55,7 @@ export default async function PgsoftPlayPage({ params }: { params: Promise<{ loc
         allow="autoplay; fullscreen; gamepad; clipboard-write"
         allowFullScreen
         className="size-full border-0"
-        src={launchUrl}
+        src={`/${game.pgid}/index.html?l=${language}`}
         title={game.name}
       />
     </div>

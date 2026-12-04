@@ -286,10 +286,11 @@ function encodeAuthority(host: string) {
   return `${String(shift).padStart(2, '0')}${encoded}`
 }
 
-function withRuntimeParams(route: LauncherRoute) {
+function withRuntimeParams(route: LauncherRoute, apiAuthority?: string) {
   const url = new URL(route.launchUrl)
-  if (route.apiHost) {
-    url.searchParams.set('ao', encodeAuthority(route.apiHost))
+  const authority = apiAuthority ?? route.apiHost
+  if (authority) {
+    url.searchParams.set('ao', encodeAuthority(authority))
   }
   if (route.resource) {
     url.searchParams.set('or', encodeAuthority(route.resource.host))
@@ -304,11 +305,28 @@ function withRuntimeParams(route: LauncherRoute) {
   return url.toString()
 }
 
+export interface PgsoftDemoRoute {
+  /** Documento de trial completo (com `ot`, `ao`, `or`, `__hv`, `__sv`). */
+  url: string
+  /** Host do documento (rota oficial que responde o HTML). */
+  documentHost: string
+  /** Host da API da PG Soft: é para lá que o runtime faz proxy. */
+  apiHost: string
+  /** Host dos assets (scripts, imagens, áudio) do jogo. */
+  resourceHost: string
+  /** Query da sessão de trial, reaproveitada pelo documento servido localmente. */
+  query: string
+}
+
 /**
- * Resolve a URL do documento de demo já com os parâmetros de runtime.
+ * Resolve a rota de demo já com os parâmetros de runtime.
  * Cada chamada cria uma sessão de trial nova; a URL expira, então não cacheie.
  */
-export async function resolvePgsoftDemoUrl(pgid: string, language: string) {
+export async function resolvePgsoftDemoRoute(
+  pgid: string,
+  language: string,
+  { apiAuthority }: { apiAuthority?: string } = {},
+): Promise<PgsoftDemoRoute> {
   if (!/^\d+$/.test(pgid) || pgid === '0') {
     throw new Error('PGID inválido.')
   }
@@ -339,6 +357,15 @@ export async function resolvePgsoftDemoUrl(pgid: string, language: string) {
 
   const routes = parseLauncher(html, pgid)
   const route = [...routes].sort((left, right) => right.weight - left.weight)[0]
+  const url = withRuntimeParams(route, apiAuthority)
 
-  return withRuntimeParams(route)
+  const parsed = new URL(url)
+
+  return {
+    url,
+    documentHost: parsed.hostname.toLowerCase(),
+    apiHost: route.apiHost ?? parsed.hostname.toLowerCase(),
+    resourceHost: route.resource?.host ?? parsed.hostname.toLowerCase(),
+    query: parsed.search.replace(/^\?/, ''),
+  }
 }
