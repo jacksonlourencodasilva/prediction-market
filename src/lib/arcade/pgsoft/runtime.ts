@@ -248,7 +248,7 @@ export async function fetchRuntimeDocument(context: RuntimeContext, documentPath
     .replace('let T = location.search;', 'let T = window.__pocketgamesBootstrapQuery || location.search;')
     .replace('let queryString = window.location.search;', 'let queryString = window.__pocketgamesBootstrapQuery || window.location.search;')
 
-  const injected = `${bootstrap}${apiInterceptor(context.apiHost, context.publicAuthority)}`
+  const injected = `${bootstrap}`
   let patched = false
   html = html.replace(/<script\b([^>]*)>(.*?)<\/script>/is, (match, attributes: string, body: string) => {
     if (patched || /\bsrc\s*=/i.test(attributes) || body.trim() === '') {
