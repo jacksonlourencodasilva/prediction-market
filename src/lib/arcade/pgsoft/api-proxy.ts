@@ -90,7 +90,11 @@ export async function proxyPgsoftRequest(request: Request, path: string) {
       if (rewriteBalancePayload(path, payload, balanceCents)) {
         return Response.json(payload, {
           status: upstream.status,
-          headers: { 'Cache-Control': 'no-store, private' },
+          headers: {
+            'Cache-Control': 'no-store, private',
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Credentials': 'true',
+          },
         })
       }
     } catch {
@@ -103,6 +107,8 @@ export async function proxyPgsoftRequest(request: Request, path: string) {
     headers: {
       'Content-Type': contentType,
       'Cache-Control': 'no-store, private',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Credentials': 'true',
     },
   })
 }
