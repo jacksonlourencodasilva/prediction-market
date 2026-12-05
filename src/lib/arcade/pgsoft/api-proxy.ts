@@ -49,8 +49,8 @@ export async function proxyPgsoftRequest(request: Request, path: string) {
     ...forwardedHeaders(request),
     Accept: request.headers.get('accept') ?? 'application/json, text/plain, */*',
     'User-Agent': request.headers.get('user-agent') ?? 'Kuest-PocketGames-PGSoft/1.0',
-    Origin: `https://${context.documentHost}`,
-    Referer: `https://${context.documentHost}/${context.pgid}/index.html`,
+    Origin: `https://${authority}`,
+    Referer: `https://${authority}/${context.pgid}/index.html`,
   }
 
   let body: ArrayBuffer | undefined
