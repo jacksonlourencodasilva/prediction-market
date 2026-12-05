@@ -243,12 +243,12 @@ export async function fetchRuntimeDocument(context: RuntimeContext, documentPath
   // A query da sessão só existe no fetch do servidor: o jogo precisa dela em
   // `location.search`, como no motor (bootstrap query + replaceState).
   const query = `?${context.query}`
-  const bootstrap = `window.__pocketgamesBootstrapQuery=${JSON.stringify(query)};history.replaceState(null,"",${JSON.stringify(documentPath + query)}+location.hash);`
+  const bootstrap = `window.__pocketgamesBootstrapQuery=${JSON.stringify(query)};`
   html = html
     .replace('let T = location.search;', 'let T = window.__pocketgamesBootstrapQuery || location.search;')
     .replace('let queryString = window.location.search;', 'let queryString = window.__pocketgamesBootstrapQuery || window.location.search;')
 
-  const injected = `${bootstrap}`
+  const injected = `${bootstrap}${apiInterceptor(context.apiHost, context.publicAuthority)}`
   let patched = false
   html = html.replace(/<script\b([^>]*)>(.*?)<\/script>/is, (match, attributes: string, body: string) => {
     if (patched || /\bsrc\s*=/i.test(attributes) || body.trim() === '') {
