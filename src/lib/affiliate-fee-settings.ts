@@ -24,10 +24,7 @@ export interface AffiliateFeeSettings {
 
 function parseBpsSetting(value: string | undefined, fallback: number) {
   const parsed = value ? Number.parseInt(value, 10) : Number.NaN
-  if (!Number.isFinite(parsed) || parsed < 0) {
-    return fallback
-  }
-  return Math.min(parsed, 10000)
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback
 }
 
 export function getAffiliateFeeSettings(settings?: SettingsGroups | null): AffiliateFeeSettings {
@@ -56,7 +53,6 @@ export function getAffiliateFeeSettingsUpdatedAt(settings?: SettingsGroups | nul
     generalSettings?.[FEE_RECIPIENT_WALLET_KEY]?.updated_at,
     affiliateSettings?.[BUILDER_TAKER_FEE_SHARE_BPS_KEY]?.updated_at,
     affiliateSettings?.[BUILDER_MAKER_FLAT_FEE_BPS_KEY]?.updated_at,
-    affiliateSettings?.[AFFILIATE_SHARE_BPS_KEY]?.updated_at,
   ].filter((value): value is string => Boolean(value))
 
   return timestamps.reduce<string | undefined>((latest, timestamp) => {

@@ -72,10 +72,6 @@ void mock.module('@/hooks/usePortfolioValue', () => ({
   usePortfolioValue: () => ({ isLoading: false, value: 0 }),
 }))
 
-void mock.module('@/hooks/useWalletBalance', () => ({
-  useWalletBalance: () => ({ balanceCents: 0, isLoading: false }),
-}))
-
 void mock.module('@/hooks/usePwaInstall', () => ({
   usePwaInstall: () => ({
     canShowInstallUi: false,

@@ -253,7 +253,6 @@ function useOnboardingStatus(
   user: User | null,
   requiresTradingAuthRefresh: boolean,
   referralSetupStatus: ReferralSetupStatus,
-  localTrading: boolean,
 ) {
   return useMemo(() => {
     const onboardingSettings = user?.settings?.onboarding ?? {}
@@ -277,30 +276,25 @@ function useOnboardingStatus(
     )
     const hasTokenApprovals = Boolean(tradingAuthSettings?.approvals?.enabled)
     const hasAutoRedeemApproval = Boolean(tradingAuthSettings?.autoRedeem?.enabled)
-    const isReferralSetupPending = !localTrading && referralSetupStatus === 'checking'
-    const needsReferralSetup = !localTrading && referralSetupStatus === 'required'
+    const isReferralSetupPending = referralSetupStatus === 'checking'
+    const needsReferralSetup = referralSetupStatus === 'required'
     const hasReferralSetup = !isReferralSetupPending && !needsReferralSetup
-    // Sem comunidade/wallet onchain (instalação local em reais) não existe
-    // carteira a implantar, assinatura nem aprovação de token: o único passo
-    // obrigatório é ter nome de usuário e e-mail.
-    const tradingReady = localTrading
-      ? hasUsername && !needsEmail
-      : hasDeployedDepositWallet && hasTradingAuth && hasTokenApprovals && hasReferralSetup
+    const tradingReady = hasDeployedDepositWallet && hasTradingAuth && hasTokenApprovals && hasReferralSetup
 
     return {
       needsUsername,
       needsEmail,
       hasDepositWalletAddress,
-      hasDeployedDepositWallet: localTrading ? true : hasDeployedDepositWallet,
-      isDepositWalletDeploying: localTrading ? false : isDepositWalletDeploying,
-      hasTradingAuth: localTrading ? true : hasTradingAuth,
-      hasTokenApprovals: localTrading ? true : hasTokenApprovals,
+      hasDeployedDepositWallet,
+      isDepositWalletDeploying,
+      hasTradingAuth,
+      hasTokenApprovals,
       isReferralSetupPending,
       needsReferralSetup,
       hasAutoRedeemApproval,
       tradingReady,
     }
-  }, [localTrading, referralSetupStatus, requiresTradingAuthRefresh, user])
+  }, [referralSetupStatus, requiresTradingAuthRefresh, user])
 }
 
 function resolveNextOnboardingModal({
@@ -622,8 +616,7 @@ function TradingOnboardingProviderContent({ children, user }: TradingOnboardingP
     [depositWalletAddress, referralSetupVerificationKey, viemRpcUrls],
   )
 
-  const localTrading = !communityApiUrl
-  const status = useOnboardingStatus(user, requiresTradingAuthRefresh, referralSetupStatus, localTrading)
+  const status = useOnboardingStatus(user, requiresTradingAuthRefresh, referralSetupStatus)
   const sumsubApproved = sumsubStatus.status === 'approved'
   const sumsubRequired = sumsubStatus.effective && sumsubStatus.enforcement === 'required'
   const needsSumsub = sumsubStatus.effective && !sumsubApproved
@@ -774,13 +767,7 @@ function TradingOnboardingProviderContent({ children, user }: TradingOnboardingP
 
   useEffect(
     function preloadCommunityUsernameHint() {
-      if (
-        !communityApiUrl ||
-        !user?.address ||
-        !status.needsUsername ||
-        activeModal !== 'username' ||
-        hasMatchingCommunityUsernameHint
-      ) {
+      if (!user?.address || !status.needsUsername || activeModal !== 'username' || hasMatchingCommunityUsernameHint) {
         return
       }
 
@@ -1047,50 +1034,43 @@ function TradingOnboardingProviderContent({ children, user }: TradingOnboardingP
       if (isUsernameSubmitting) {
         return
       }
-      if (communityApiUrl && !user?.address) {
+      if (!user?.address) {
         setUsernameError(DEFAULT_ERROR_MESSAGE)
         return
       }
       setIsUsernameSubmitting(true)
       setUsernameError(null)
       try {
-        let communityUsername = username
+        const token = await ensureCommunityToken({
+          address: user.address,
+          signMessageAsync: (args) => runWithSignaturePrompt(() => signMessageAsync(args)),
+          communityApiUrl,
+          depositWalletAddress: user.deposit_wallet_address ?? null,
+        })
 
-        // Sem a API de comunidade configurada (instalação local, sem serviços
-        // externos da Kuest) o nome de usuário é salvo direto no banco.
-        if (communityApiUrl && user?.address) {
-          const token = await ensureCommunityToken({
-            address: user.address,
-            signMessageAsync: (args) => runWithSignaturePrompt(() => signMessageAsync(args)),
-            communityApiUrl,
-            depositWalletAddress: user.deposit_wallet_address ?? null,
-          })
+        const response = await updateCommunityProfile({
+          communityApiUrl,
+          token,
+          username,
+        })
 
-          const response = await updateCommunityProfile({
-            communityApiUrl,
-            token,
-            username,
-          })
+        if (response.status === 401) {
+          clearCommunityAuth()
+        }
+        if (!response.ok) {
+          setUsernameError(
+            response.status === 409
+              ? t('That username is already taken.')
+              : await parseCommunityError(response, DEFAULT_ERROR_MESSAGE),
+          )
+          return
+        }
 
-          if (response.status === 401) {
-            clearCommunityAuth()
-          }
-          if (!response.ok) {
-            setUsernameError(
-              response.status === 409
-                ? t('That username is already taken.')
-                : await parseCommunityError(response, DEFAULT_ERROR_MESSAGE),
-            )
-            return
-          }
-
-          const payload = (await response.json()) as CommunityProfile
-          const confirmedUsername = payload.username?.trim()
-          if (!confirmedUsername) {
-            setUsernameError(t('Profile verification did not confirm the username.'))
-            return
-          }
-          communityUsername = confirmedUsername
+        const payload = (await response.json()) as CommunityProfile
+        const communityUsername = payload.username?.trim()
+        if (!communityUsername) {
+          setUsernameError(t('Profile verification did not confirm the username.'))
+          return
         }
 
         const result = await updateOnboardingUsernameAction({

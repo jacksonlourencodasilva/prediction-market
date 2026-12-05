@@ -168,28 +168,26 @@ async function AdminAffiliateContent() {
 
     return {
       id: item.affiliate_user_id,
-      username: profile?.username ?? 'Unknown',
+      username: profile?.username as string,
       address: profile?.address ?? '',
       deposit_wallet_address: profile?.deposit_wallet_address ?? null,
       image: profile?.image ? getPublicAssetUrl(profile.image) : '',
       affiliate_code: profile?.affiliate_code ?? null,
       total_referrals: Number(item.total_referrals ?? 0),
-      volume: onchainData?.volume ?? Number(item.volume ?? 0),
+      volume: onchainData?.volume ?? 0,
       total_affiliate_fees: onchainData?.fees ?? 0,
     }
   })
 
-  // Aggregate on-chain fees/volume by unique receiver wallet so affiliates that
-  // share a deposit wallet are not double counted.
-  const uniqueReceiverTotals = Array.from(feeTotalsByAddress.values())
-  const aggregate = {
-    totalVolume:
-      uniqueReceiverTotals.length > 0
-        ? uniqueReceiverTotals.reduce((acc, t) => acc + t.volume, 0)
-        : rows.reduce((acc, row) => acc + row.volume, 0),
-    totalAffiliateFees: uniqueReceiverTotals.reduce((acc, t) => acc + t.fees, 0),
-    totalReferrals: rows.reduce((acc, row) => acc + row.total_referrals, 0),
-  }
+  const aggregate = rows.reduce<{ totalVolume: number; totalAffiliateFees: number; totalReferrals: number }>(
+    (acc, row) => {
+      acc.totalVolume += row.volume
+      acc.totalAffiliateFees += row.total_affiliate_fees
+      acc.totalReferrals += row.total_referrals
+      return acc
+    },
+    { totalVolume: 0, totalAffiliateFees: 0, totalReferrals: 0 },
+  )
 
   return (
     <>

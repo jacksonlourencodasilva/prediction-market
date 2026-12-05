@@ -1,8 +1,6 @@
 // tables
 export * from './affiliates/tables'
-export * from './arcade/tables'
 export * from './auth/tables'
-export * from './betting/tables'
 export * from './bookmarks/tables'
 export * from './events/tables'
 export * from './notifications/tables'

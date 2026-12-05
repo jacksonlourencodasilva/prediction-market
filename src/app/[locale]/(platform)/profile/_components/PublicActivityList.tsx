@@ -1,13 +1,11 @@
 'use client'
 
 import { useExtracted } from 'next-intl'
-import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 
 import type { ActivitySort, ActivityTypeFilter } from '@/app/[locale]/(platform)/profile/_types/PublicActivityTypes'
 
 import { usePublicActivityQuery } from '@/app/[locale]/(platform)/profile/_hooks/usePublicActivityQuery'
-import { ARCADE_GAMES } from '@/lib/arcade/games'
 import {
   buildActivityCsv,
   getActivityTimestampMs,
@@ -44,18 +42,16 @@ function usePublicActivityFilters() {
 
 function useVisibleActivities({
   data,
-  arcadeActivities,
   searchQuery,
   typeFilter,
   sortFilter,
 }: {
   data: ReturnType<typeof usePublicActivityQuery>['data']
-  arcadeActivities: any[]
   searchQuery: string
   typeFilter: ActivityTypeFilter
   sortFilter: ActivitySort
 }) {
-  const activities = useMemo(() => normalizeActivityHistoryDisplay([...(data?.pages.flat() ?? []), ...arcadeActivities]), [data?.pages, arcadeActivities])
+  const activities = useMemo(() => normalizeActivityHistoryDisplay(data?.pages.flat() ?? []), [data?.pages])
   const visibleActivities = useMemo(() => {
     const filtered = activities
       .filter((activity) => matchesSearchQuery(activity, searchQuery))
@@ -94,54 +90,8 @@ export default function PublicActivityList({ userAddress }: PublicActivityListPr
     sortFilter,
   })
 
-  const arcadeQuery = useQuery({
-    queryKey: ['arcade-activity', userAddress],
-    queryFn: async () => {
-      if (!userAddress) return []
-      const res = await fetch(`/api/arcade/activity?user=${encodeURIComponent(userAddress)}&limit=100`)
-      if (!res.ok) return []
-      const json = await res.json()
-      const items = Array.isArray(json?.items) ? json.items : []
-      const gameBySlug = new Map(ARCADE_GAMES.map((g) => [g.slug, g]))
-      return items.map((row: any) => {
-        const game = gameBySlug.get(row.gameSlug)
-        const bet = Number(row.betCents) / 100
-        const payout = Number(row.payoutCents) / 100
-        return {
-          id: `arcade:${row.id}`,
-          type: 'TRADE',
-          user: {
-            id: row.user.id,
-            username: row.user.username || row.user.address,
-            address: row.user.address,
-            image: row.user.image || '',
-            created_at: row.createdAt,
-          },
-          side: 'buy',
-          amount: bet.toFixed(2),
-          price: '1',
-          outcome: { index: 0, text: row.status === 'won' ? 'Ganho' : 'Perda' },
-          market: {
-            condition_id: undefined,
-            title: game?.name ?? row.gameSlug,
-            slug: row.gameSlug,
-            icon_url: game?.cover ?? '',
-            event: { slug: row.gameSlug, show_market_icons: true },
-          },
-          total_value: payout,
-          created_at: row.createdAt,
-          status: row.status,
-        }
-      })
-    },
-    enabled: Boolean(userAddress),
-    staleTime: 1000 * 60,
-  })
-
-  const arcadeActivities = (arcadeQuery.data ?? []) as any[]
-
   const hasUserAddress = Boolean(userAddress)
-  const { visibleActivities } = useVisibleActivities({ data, arcadeActivities, searchQuery, typeFilter, sortFilter })
+  const { visibleActivities } = useVisibleActivities({ data, searchQuery, typeFilter, sortFilter })
 
   const { infiniteScrollError, isLoadingMore, loadMoreRef, loadMore } = useInfiniteLoadMore({
     loadMoreScopeKey,
@@ -151,8 +101,8 @@ export default function PublicActivityList({ userAddress }: PublicActivityListPr
     errorMessage: t('Failed to load more activity.'),
   })
 
-  const isLoading = hasUserAddress && status === 'pending' && arcadeActivities.length === 0
-  const hasError = hasUserAddress && status === 'error' && arcadeActivities.length === 0
+  const isLoading = hasUserAddress && status === 'pending'
+  const hasError = hasUserAddress && status === 'error'
 
   function handleExportCsv() {
     if (visibleActivities.length === 0) {

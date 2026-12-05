@@ -14,7 +14,7 @@ import { useExtracted } from 'next-intl'
 import Image from 'next/image'
 import { useEffect, useRef, useState } from 'react'
 
-import HeaderWalletBalance from '@/components/HeaderWalletBalance'
+import HeaderPortfolio from '@/components/HeaderPortfolio'
 import LocaleSwitcherMenuItem from '@/components/LocaleSwitcherMenuItem'
 import PwaInstallDialog from '@/components/PwaInstallDialog'
 import ThemeSelector from '@/components/ThemeSelector'
@@ -321,7 +321,7 @@ export default function HeaderDropdownUserMenuAuth() {
               render={<div className="flex justify-center" onClickCapture={handleMenuClose} />}
               className="py-2 text-sm font-semibold"
             >
-              <HeaderWalletBalance />
+              <HeaderPortfolio />
             </DropdownMenuItem>
           )}
 

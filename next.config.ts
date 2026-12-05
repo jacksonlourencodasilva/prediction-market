@@ -101,31 +101,6 @@ const config: NextConfig = {
         source: '/sitemaps/:id.xml',
         destination: '/sitemaps/sitemap/:id.xml',
       },
-      // Documento do runtime da PG Soft no mesmo caminho do provedor
-      // (`/<pgid>/index.html`): o jogo deriva URLs do diretório do documento.
-      {
-        source: '/:pgid(\\d{1,10})/index.html',
-        destination: '/pgsoft-runtime/:pgid/index.html',
-      },
-      // Assets do runtime da PG Soft: o jogo pede caminhos absolutos na raiz
-      // (`/loader/...`, `/shared/...`, `/<pgid>/...`); servimos em
-      // `/pgsoft-assets/**`, que faz proxy para o host de recursos do provedor.
-      {
-        source: '/loader/:path*',
-        destination: '/pgsoft-assets/loader/:path*',
-      },
-      {
-        source: '/shared/:path*',
-        destination: '/pgsoft-assets/shared/:path*',
-      },
-      {
-        source: '/favicon/:path*',
-        destination: '/pgsoft-assets/favicon/:path*',
-      },
-      {
-        source: '/:pgid(\\d{1,10})/:path*',
-        destination: '/pgsoft-assets/:pgid/:path*',
-      },
       {
         source: '/@:username',
         destination: '/profile/:username',

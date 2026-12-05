@@ -102,7 +102,7 @@ function NavigationTabsContent({ pathname }: { pathname: string | null }) {
             resolveHorizontalScrollMaskClass({ showLeftShadow, showRightShadow }),
           )}
         >
-          {tags.filter((tag) => tag.slug !== 'new').map((tag, index) => (
+          {tags.map((tag, index) => (
             <div key={tag.slug} className="flex snap-start items-center">
               <NavigationTab
                 tag={tag}
@@ -117,18 +117,6 @@ function NavigationTabsContent({ pathname }: { pathname: string | null }) {
               {index === 1 && <div className="mx-3 h-5 w-px shrink-0 bg-border" />}
             </div>
           ))}
-
-          <div className="flex snap-start items-center">
-            <NavigationTab
-              tag={{ slug: 'jogos', name: 'Jogos' }}
-              href={"/jogos" as Route}
-              isActive={
-                pathname !== null &&
-                (pathname === '/jogos' || pathname.startsWith('/jogos/'))
-              }
-              tabPaddingClass="px-3"
-            />
-          </div>
 
           <div className="flex snap-start items-center">
             <NavigationMoreMenu />

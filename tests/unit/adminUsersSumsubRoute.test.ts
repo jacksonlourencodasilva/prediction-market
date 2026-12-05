@@ -22,7 +22,7 @@ void mock.module('@/lib/db/queries/sumsub', () => ({
   SumsubRepository: { getStatusesForUsers: mocks.getStatusesForUsers },
 }))
 void mock.module('@/lib/sumsub/settings', () => ({ getSumsubSettings: mocks.getSettings }))
-void mock.module('@/lib/admin', () => ({ isAdminWallet: () => false, isAdminUser: () => true }))
+void mock.module('@/lib/admin', () => ({ isAdminWallet: () => false }))
 void mock.module('@/lib/platform-routing', () => ({
   buildPublicProfilePath: () => '/profile/user',
   buildUsernameProfilePath: () => '/profile/referrer',

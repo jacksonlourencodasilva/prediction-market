@@ -33,10 +33,6 @@ export function resolveClobUrl(value?: string) {
 }
 
 export async function fetchClobJson<T>(path: string, body: unknown, clobUrl = resolveClobUrl()): Promise<T> {
-  if (!clobUrl) {
-    throw new Error('Order book indisponível: esta instância usa somente pools parimutuais locais.')
-  }
-
   const response = await fetch(`${clobUrl}${path}`, {
     method: 'POST',
     headers: {
@@ -85,10 +81,6 @@ export async function fetchOrderBookSummary(
 }
 
 export async function fetchKuestFeeRate(tokenId: string, clobUrl = resolveClobUrl()): Promise<DynamicFeeSchedule> {
-  if (!clobUrl) {
-    throw new Error('Taxa dinâmica indisponível: esta instância usa somente pools parimutuais locais.')
-  }
-
   const params = new URLSearchParams({ token_id: tokenId })
   const response = await fetch(`${clobUrl}/fee-rate?${params.toString()}`, {
     method: 'GET',

@@ -140,27 +140,13 @@ export const AffiliateRepository = {
         return { data: null, error: message }
       }
 
-      let updatedUser: { affiliate_code: string | null }[] = []
-      try {
-        updatedUser = await db
-          .update(users)
-          .set({ affiliate_code: code })
-          .where(and(eq(users.id, userId), isNull(users.affiliate_code)))
-          .returning({ affiliate_code: users.affiliate_code })
-      } catch {
-        // Unique-index violation: another transaction won; re-read below.
-        updatedUser = []
-      }
+      const updatedUser = await db
+        .update(users)
+        .set({ affiliate_code: code })
+        .where(eq(users.id, userId))
+        .returning({ affiliate_code: users.affiliate_code })
 
       if (updatedUser.length === 0) {
-        const reread = await db
-          .select({ affiliate_code: users.affiliate_code })
-          .from(users)
-          .where(eq(users.id, userId))
-          .limit(1)
-        if (reread.length > 0 && reread[0].affiliate_code) {
-          return { data: reread[0].affiliate_code, error: null }
-        }
         return { data: null, error: 'Failed to update user with affiliate code' }
       }
 
@@ -169,6 +155,8 @@ export const AffiliateRepository = {
   },
 
   async getAffiliateByCode(code: string): Promise<QueryResult<AffiliateUser | null>> {
+    'use cache'
+
     return runQuery(async () => {
       const result = await db
         .select({
@@ -199,6 +187,8 @@ export const AffiliateRepository = {
   },
 
   async getAffiliateByReference(reference: string): Promise<QueryResult<AffiliateUser | null>> {
+    'use cache'
+
     return runQuery(async () => {
       const normalizedReference = reference.trim().toLowerCase()
       if (!normalizedReference) {
@@ -258,10 +248,7 @@ export const AffiliateRepository = {
         .where(eq(affiliate_referrals.user_id, args.user_id))
         .limit(1)
 
-      // First-touch attribution: never overwrite an existing referral with a
-      // different affiliate. Keeping the record and `referred_by_user_id` in
-      // sync avoids split attribution between the referral row and the user.
-      if (existingReferral.length > 0) {
+      if (existingReferral.length > 0 && existingReferral[0].affiliate_user_id === args.affiliate_user_id) {
         return {
           data: {
             user_id: existingReferral[0].user_id,
@@ -272,46 +259,29 @@ export const AffiliateRepository = {
         }
       }
 
-      const insertResult = await db
+      const upsertResult = await db
         .insert(affiliate_referrals)
         .values({
           user_id: args.user_id,
           affiliate_user_id: args.affiliate_user_id,
         })
-        .onConflictDoNothing({ target: affiliate_referrals.user_id })
+        .onConflictDoUpdate({
+          target: affiliate_referrals.user_id,
+          set: {
+            affiliate_user_id: args.affiliate_user_id,
+          },
+        })
         .returning({
           user_id: affiliate_referrals.user_id,
           affiliate_user_id: affiliate_referrals.affiliate_user_id,
           created_at: affiliate_referrals.created_at,
         })
 
-      // Lost a race: re-read the winning referral row.
-      if (insertResult.length === 0) {
-        const refetched = await db
-          .select({
-            affiliate_user_id: affiliate_referrals.affiliate_user_id,
-            user_id: affiliate_referrals.user_id,
-            created_at: affiliate_referrals.created_at,
-          })
-          .from(affiliate_referrals)
-          .where(eq(affiliate_referrals.user_id, args.user_id))
-          .limit(1)
-
-        if (refetched.length === 0) {
-          return { data: null, error: 'Failed to create referral record' }
-        }
-
-        return {
-          data: {
-            user_id: refetched[0].user_id,
-            affiliate_user_id: refetched[0].affiliate_user_id,
-            created_at: refetched[0].created_at,
-          },
-          error: null,
-        }
+      if (upsertResult.length === 0) {
+        return { data: null, error: 'Failed to create or update referral record' }
       }
 
-      const referralRecord = insertResult[0]
+      const referralRecord = upsertResult[0]
 
       await db
         .update(users)

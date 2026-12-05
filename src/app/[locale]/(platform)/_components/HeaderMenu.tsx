@@ -5,9 +5,11 @@ import { useExtracted } from 'next-intl'
 import dynamic from 'next/dynamic'
 
 import HeaderDropdownUserMenuGuest from '@/app/[locale]/(platform)/_components/HeaderDropdownUserMenuGuest'
+import { useOptionalTradingOnboarding } from '@/app/[locale]/(platform)/_providers/TradingOnboardingContext'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useAppKit } from '@/hooks/useAppKit'
 import { useHasHydrated } from '@/hooks/useHasHydrated'
 import { useIsMobile } from '@/hooks/useIsMobile'
 import { Link } from '@/i18n/navigation'
@@ -22,12 +24,17 @@ const HeaderNotifications = dynamic(() => import('@/app/[locale]/(platform)/_com
 const HeaderDropdownUserMenuAuth = dynamic(() => import('@/components/HeaderDropdownUserMenuAuth'), {
   loading: () => <Skeleton className="h-9 w-20 rounded-md" />,
 })
-const HeaderWalletBalance = dynamic(() => import('@/components/HeaderWalletBalance'), {
+const HeaderPortfolio = dynamic(() => import('@/components/HeaderPortfolio'), {
   loading: () => (
     <div className="flex items-center gap-2" aria-hidden="true">
       <Skeleton className="h-9 w-16" />
+      <Skeleton className="h-9 w-16" />
     </div>
   ),
+})
+
+const HeaderDepositButton = dynamic(() => import('@/app/[locale]/(platform)/_components/HeaderDepositButton'), {
+  ssr: false,
 })
 
 function HeaderMenuSkeleton() {
@@ -46,26 +53,33 @@ function HeaderMenuSkeleton() {
 
 export default function HeaderMenu() {
   const t = useExtracted()
+  const { open: openAppKit } = useAppKit()
   const { data: session, isPending } = useSession()
   const hasHydrated = useHasHydrated()
   const isMobile = useIsMobile()
+  const tradingOnboarding = useOptionalTradingOnboarding()
   const user = useUser()
 
   const shouldShowSkeleton = !hasHydrated || isPending
   const isAuthenticated = !shouldShowSkeleton && (Boolean(session?.user) || Boolean(user))
   const shouldShowGuestActions = !shouldShowSkeleton && !isAuthenticated
+  const startDepositFlow = tradingOnboarding?.startDepositFlow
+
   return (
     <>
       {shouldShowSkeleton && <HeaderMenuSkeleton />}
 
       {isAuthenticated && (
         <>
-          {!isMobile && <HeaderWalletBalance />}
-          {!isMobile && (
-            <Button size="sm" nativeButton={false} render={<Link href="/wallet" />}>
-              {t('Deposit')}
-            </Button>
-          )}
+          {!isMobile && <HeaderPortfolio />}
+          {!isMobile &&
+            (startDepositFlow ? (
+              <Button size="sm" onClick={startDepositFlow}>
+                {t('Deposit')}
+              </Button>
+            ) : (
+              <HeaderDepositButton />
+            ))}
           <Tooltip>
             <TooltipTrigger
               render={
@@ -89,10 +103,10 @@ export default function HeaderMenu() {
 
       {shouldShowGuestActions && (
         <>
-          <Button size="sm" variant="ghost" data-testid="header-login-button" nativeButton={false} render={<Link href="/login" />}>
+          <Button size="sm" variant="ghost" data-testid="header-login-button" onClick={() => openAppKit()}>
             {t('Log In')}
           </Button>
-          <Button size="sm" data-testid="header-signup-button" nativeButton={false} render={<Link href="/login" />}>
+          <Button size="sm" data-testid="header-signup-button" onClick={() => openAppKit()}>
             {t('Sign Up')}
           </Button>
           {!isMobile && <HeaderDropdownUserMenuGuest />}

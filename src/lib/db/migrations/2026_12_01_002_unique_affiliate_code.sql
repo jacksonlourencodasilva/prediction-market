@@ -1,1 +1,0 @@
--- unique index on users.affiliate_code (nullable, partial)\nDO $migration$\nBEGIN\n  IF NOT EXISTS (\n    SELECT 1\n    FROM pg_indexes\n    WHERE schemaname = 'public'\n      AND indexname = 'idx_users_affiliate_code'\n  ) THEN\n    CREATE UNIQUE INDEX idx_users_affiliate_code ON public.users (affiliate_code) WHERE affiliate_code IS NOT NULL;\n  END IF;\nEND\n$migration$;\n

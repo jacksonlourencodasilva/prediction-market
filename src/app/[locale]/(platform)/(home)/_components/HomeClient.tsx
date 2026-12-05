@@ -12,8 +12,6 @@ import type { EventFaqItem } from '@/lib/event-faq'
 import type { Event, HomeFeaturedEventCard, HomeFeaturedHotTopic, HomeFeaturedSideCardSettings } from '@/types'
 
 import EventsGrid from '@/app/[locale]/(platform)/(home)/_components/EventsGrid'
-import { ARCADE_GAMES } from '@/lib/arcade/games'
-import { Link } from '@/i18n/navigation'
 import FilterToolbar from '@/app/[locale]/(platform)/(home)/_components/FilterToolbar'
 import HomeFeaturedEventsCarousel from '@/app/[locale]/(platform)/(home)/_components/HomeFeaturedEventsCarousel'
 import HomeSecondaryNavigation from '@/app/[locale]/(platform)/(home)/_components/HomeSecondaryNavigation'
@@ -547,32 +545,6 @@ function HomeClientContent({
             routeTag={targetTag}
             maxColumns={hasCategorySidebar ? 3 : undefined}
           />
-        </div>
-      </div>
-
-      <div className="grid gap-3 py-2">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold">Jogos</h2>
-          <Link href="/jogos" className="text-sm text-muted-foreground hover:text-foreground">
-            Ver todos
-          </Link>
-        </div>
-        <div className="grid gap-3 grid-cols-3">
-          {ARCADE_GAMES.map((game) => (
-            <Link
-              key={game.slug}
-              href={`/jogos/${game.slug}`}
-              className="group relative overflow-hidden rounded-xl border transition-colors hover:border-foreground/20"
-            >
-              <div
-                className="aspect-[2/3] bg-cover bg-center"
-                style={{ backgroundImage: `url(${game.cover})` }}
-              />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-3">
-                <span className="text-sm font-semibold text-white drop-shadow">{game.name}</span>
-              </div>
-            </Link>
-          ))}
         </div>
       </div>
 

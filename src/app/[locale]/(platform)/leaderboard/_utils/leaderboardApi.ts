@@ -168,72 +168,9 @@ export async function fetchLeaderboardEntries(
   page: number,
   signal: AbortSignal,
 ) {
-  if (filters.category === 'arcade') {
-    const params = new URLSearchParams({
-      period: filters.period,
-      order: filters.order,
-      limit: String(PAGE_SIZE + 1),
-      offset: String((page - 1) * PAGE_SIZE),
-    })
-    const response = await fetch(`/api/arcade/leaderboard?${params.toString()}`, { signal })
-    if (!response.ok) {
-      const errorBody = await response.json().catch(() => null)
-      throw new Error(errorBody?.error || 'Failed to load leaderboard.')
-    }
-    const payload = await response.json()
-    return normalizeLeaderboardResponse(payload)
-  }
-
-  const params = new URLSearchParams({
-    limit: String(PAGE_SIZE + 1),
-    offset: String((page - 1) * PAGE_SIZE),
-    category: resolveCategoryApiValue(filters.category),
-    period: filters.period,
-    order: filters.order,
-  })
-  if (searchQuery) params.set('userName', searchQuery)
-
-  const response = await fetch(`/api/leaderboard?${params.toString()}`, { signal })
-  const marketEntries = await readLeaderboardResponse(response, 'Failed to load leaderboard.')
-
-  // "Todas as categorias" também incorpora os resultados dos jogos arcade.
-  if (filters.category === 'overall') {
-    const arcadeParams = new URLSearchParams({
-      period: filters.period,
-      order: filters.order,
-      limit: String(PAGE_SIZE + 1),
-      offset: '0',
-    })
-    try {
-      const arcadeRes = await fetch(`/api/arcade/leaderboard?${arcadeParams.toString()}`, { signal })
-      if (arcadeRes.ok) {
-        const arcadeEntries = normalizeLeaderboardResponse(await arcadeRes.json())
-        const byUser = new Map<string, LeaderboardEntry>()
-        for (const e of marketEntries) {
-          byUser.set((e.proxyWallet || '').toLowerCase(), { ...e })
-        }
-        for (const e of arcadeEntries) {
-          const key = (e.proxyWallet || '').toLowerCase()
-          const existing = byUser.get(key)
-          if (existing) {
-            existing.vol = Number(existing.vol ?? 0) + Number(e.vol ?? 0)
-            existing.pnl = Number(existing.pnl ?? 0) + Number(e.pnl ?? 0)
-          } else {
-            byUser.set(key, { ...e })
-          }
-        }
-        const merged = Array.from(byUser.values())
-        const orderKey = filters.order === 'volume' ? 'vol' : 'pnl'
-        merged.sort((a, b) => Number(b[orderKey] ?? 0) - Number(a[orderKey] ?? 0))
-        merged.forEach((e, i) => { e.rank = i + 1 })
-        return merged.slice(0, PAGE_SIZE + 1)
-      }
-    } catch {
-      // ignore arcade merge failure
-    }
-  }
-
-  return marketEntries
+  const params = buildLeaderboardParams(filters, page, searchQuery)
+  const response = await fetch(`${leaderboardApiUrl}/leaderboard?${params.toString()}`, { signal })
+  return readLeaderboardResponse(response, 'Failed to load leaderboard.')
 }
 
 export async function fetchLeaderboardUserEntry(
@@ -242,31 +179,10 @@ export async function fetchLeaderboardUserEntry(
   userAddress: string,
   signal: AbortSignal,
 ) {
-  if (filters.category === 'arcade') {
-    const params = new URLSearchParams({
-      period: filters.period,
-      order: filters.order,
-      limit: '100',
-    })
-    const response = await fetch(`/api/arcade/leaderboard?${params.toString()}`, { signal })
-    const payload = await response.json().catch(() => [])
-    const entries = normalizeLeaderboardResponse(payload)
-    const normalized = normalizeWalletAddress(userAddress)
-    const entry = entries.find((item) => normalizeWalletAddress(resolveLeaderboardProxyWallet(item)) === normalized)
-    return entry ?? null
-  }
-
-  const params = new URLSearchParams({
-    limit: '1',
-    offset: '0',
-    category: resolveCategoryApiValue(filters.category),
-    period: filters.period,
-    order: filters.order,
-  })
-  if (userAddress) params.set('user', userAddress)
-  const response = await fetch(`/api/leaderboard?${params.toString()}`, { signal })
-  const entries = await readLeaderboardResponse(response, 'Failed to load leaderboard user entry.')
-  return entries[0] ?? null
+  const params = buildLeaderboardParams(filters, 1, undefined, userAddress)
+  const response = await fetch(`${leaderboardApiUrl}/leaderboard?${params.toString()}`, { signal })
+  const [entry] = await readLeaderboardResponse(response, 'Failed to load leaderboard user entry.')
+  return entry ?? null
 }
 
 export async function fetchBiggestWins(

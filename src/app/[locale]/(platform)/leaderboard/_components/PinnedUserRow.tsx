@@ -6,7 +6,6 @@ import { LIST_ROW_COLUMNS } from '@/app/[locale]/(platform)/leaderboard/_utils/l
 import { useLeaderboardTranslations } from '@/app/[locale]/(platform)/leaderboard/_utils/leaderboardTranslations'
 import ProfileLink from '@/components/ProfileLink'
 import { buildPublicProfilePath } from '@/lib/platform-routing'
-import { normalizeAddress } from '@/lib/wallet'
 import { cn } from '@/lib/utils'
 
 interface PinnedEntryData {
@@ -40,15 +39,6 @@ export default function PinnedUserRow({
   volumeColumnClass,
 }: PinnedUserRowProps) {
   const { translateMedalAlt } = useLeaderboardTranslations()
-  const rawPinnedUsername = pinnedEntry.username || ''
-  const isPinnedEmail = rawPinnedUsername.includes('@')
-  const isPinnedWalletAddress = !!normalizeAddress(rawPinnedUsername)
-  const isPinnedWalletAlias = rawPinnedUsername.startsWith('0x') && rawPinnedUsername.includes('...')
-  const hasPinnedDisplayName =
-    !!rawPinnedUsername && !isPinnedEmail && !isPinnedWalletAddress && !isPinnedWalletAlias
-  const pinnedProfileSlugValue = hasPinnedDisplayName
-    ? rawPinnedUsername
-    : pinnedEntry.address || rawPinnedUsername
   const pinnedRowClassName = cn(
     `relative z-0 grid w-full ${LIST_ROW_COLUMNS} min-h-[70px] items-center gap-4 py-4 pr-2 pl-3 text-sm shadow-sm before:pointer-events-none before:absolute before:-inset-x-3 before:inset-y-0 before:-z-10 before:rounded-xl before:bg-muted before:content-[''] dark:before:bg-muted`,
   )
@@ -67,10 +57,10 @@ export default function PinnedUserRow({
               username: pinnedEntry.username,
               address: pinnedEntry.address,
             }}
-            profileSlug={pinnedProfileSlugValue}
+            profileSlug={pinnedEntry.address || pinnedEntry.username}
             profileHref={
-              pinnedProfileSlugValue
-                ? (buildPublicProfilePath(pinnedProfileSlugValue) ?? undefined)
+              pinnedEntry.address || pinnedEntry.username
+                ? (buildPublicProfilePath(pinnedEntry.address || pinnedEntry.username) ?? undefined)
                 : undefined
             }
             layout="inline"

@@ -63,12 +63,10 @@ function resolveS3ImageHostPatterns(env: EnvMap) {
 }
 
 export function getOptimizedImageRemotePatterns(env: EnvMap = process.env) {
-  const assetsHosts = [defaultPublicRuntimeConfig.assetsUrl, resolvePublicRuntimeEnv(env).assetsUrl]
-    .filter(Boolean)
-    .map((origin) => {
-      const { hostname, port } = new URL(origin)
-      return { hostname, port }
-    })
+  const assetsHosts = [defaultPublicRuntimeConfig.assetsUrl, resolvePublicRuntimeEnv(env).assetsUrl].map((origin) => {
+    const { hostname, port } = new URL(origin)
+    return { hostname, port }
+  })
   const storageHosts = [...DEFAULT_IMAGE_HOST_PATTERNS, ...resolveS3ImageHostPatterns(env)].map((hostname) => ({
     hostname,
     port: '',

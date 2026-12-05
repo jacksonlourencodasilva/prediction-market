@@ -4,7 +4,7 @@ import type { ActivityOrder } from '@/types'
 
 import { filterActivitiesByMinAmount } from '@/lib/activity/filter'
 import { DEFAULT_ERROR_MESSAGE, MICRO_UNIT } from '@/lib/constants'
-import { getDataApiUrl, isDataApiConfigured } from '@/lib/data-api/client'
+import { getDataApiUrl } from '@/lib/data-api/client'
 import { EVENT_ACTIVITY_PAGE_SIZE } from '@/lib/data-api/trades'
 import { mapDataApiActivityToActivityOrder } from '@/lib/data-api/user'
 import { UserRepository } from '@/lib/db/queries/user'
@@ -124,11 +124,10 @@ export async function GET(request: Request) {
     )
   }
 
-  if (!isDataApiConfigured()) {
-    return NextResponse.json([])
-  }
-
   const dataApiUrl = getDataApiUrl()
+  if (!dataApiUrl) {
+    return NextResponse.json({ error: 'DATA_URL environment variable is not configured.' }, { status: 500 })
+  }
 
   try {
     const params = new URLSearchParams({

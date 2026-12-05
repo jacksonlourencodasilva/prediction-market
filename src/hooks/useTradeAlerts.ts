@@ -92,8 +92,7 @@ export function useTradeAlerts() {
   }, [refreshState])
 
   const enable = useCallback(async () => {
-    // Sem serviço de comunidade configurado (instância standalone) não há como registrar o push.
-    if (!user?.address || !supportsWebPush() || !communityUrl) {
+    if (!user?.address || !supportsWebPush()) {
       useTradeAlertsStore.setState({ permission: 'unsupported' })
       return false
     }

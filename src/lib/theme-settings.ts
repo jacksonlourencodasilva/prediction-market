@@ -31,8 +31,6 @@ import {
   validateThemeSiteLogoMode,
   validateThemeSiteName,
   validateThemeSiteSupportUrl,
-  DEFAULT_THEME_SITE_DESCRIPTION,
-  DEFAULT_THEME_SITE_NAME,
 } from '@/lib/theme-site-identity'
 
 const THEME_SETTINGS_GROUP = 'theme'
@@ -61,7 +59,6 @@ const GENERAL_PWA_ICON_512_PATH_KEY = 'pwa_icon_512_path'
 const GENERAL_FEE_RECIPIENT_WALLET_KEY = 'fee_recipient_wallet'
 const GENERAL_LIFI_INTEGRATOR_KEY = 'lifi_integrator'
 const GENERAL_LIFI_API_KEY = 'lifi_api_key'
-export const GENERAL_HIDE_DOCS_AND_API_KEY = 'hide_docs_and_api'
 const WALLET_ADDRESS_PATTERN = /^0x[0-9a-fA-F]{40}$/
 
 type SettingsGroup = Record<string, { value: string; updated_at: string }>
@@ -82,8 +79,6 @@ interface NormalizedThemeConfig {
 interface NormalizedThemeSiteConfig {
   siteName: string
   siteNameValue: string
-  hideDocsAndApi: boolean
-  hideDocsAndApiValue: string
   siteDescription: string
   siteDescriptionValue: string
   logoMode: ThemeSiteLogoMode
@@ -143,7 +138,6 @@ export interface ThemeSettingsFormState {
 
 export interface ThemeSiteSettingsFormState {
   siteName: string
-  hideDocsAndApi: boolean
   siteDescription: string
   logoMode: ThemeSiteLogoMode
   logoSvg: string
@@ -290,7 +284,6 @@ function normalizeOptionalLiFiApiKey(value: string | null | undefined, sourceLab
 
 function normalizeThemeSiteConfig(params: {
   siteNameValue: string | null | undefined
-  hideDocsAndApiValue: string | null | undefined
   siteDescriptionValue: string | null | undefined
   logoModeValue: string | null | undefined
   logoSvgValue: string | null | undefined
@@ -335,8 +328,6 @@ function normalizeThemeSiteConfig(params: {
   if (siteNameValidated.error) {
     return { data: null, error: siteNameValidated.error }
   }
-
-  const hideDocsAndApi = params.hideDocsAndApiValue === 'true'
 
   const siteDescriptionValidated = validateThemeSiteDescription(
     params.siteDescriptionValue,
@@ -471,8 +462,6 @@ function normalizeThemeSiteConfig(params: {
     data: {
       siteName: siteNameValidated.value!,
       siteNameValue: siteNameValidated.value!,
-      hideDocsAndApi,
-      hideDocsAndApiValue: hideDocsAndApi ? 'true' : 'false',
       siteDescription: siteDescriptionValidated.value!,
       siteDescriptionValue: siteDescriptionValidated.value!,
       logoMode: logoModeValidated.value!,
@@ -527,7 +516,6 @@ function buildThemeSiteIdentity(config: NormalizedThemeSiteConfig): ThemeSiteIde
   return {
     name: config.siteName,
     description: config.siteDescription,
-    hideDocsAndApi: config.hideDocsAndApi,
     logoMode: useImageLogo ? 'image' : 'svg',
     logoSvg: config.logoSvg,
     logoImagePath: useImageLogo ? config.logoImagePath : null,
@@ -621,8 +609,7 @@ function hasStoredThemeSiteSettings(generalSettings?: SettingsGroup) {
     generalSettings[GENERAL_PWA_ICON_512_PATH_KEY]?.value?.trim() ||
     generalSettings[GENERAL_FEE_RECIPIENT_WALLET_KEY]?.value?.trim() ||
     generalSettings[GENERAL_LIFI_INTEGRATOR_KEY]?.value?.trim() ||
-    generalSettings[GENERAL_LIFI_API_KEY]?.value?.trim() ||
-    generalSettings[GENERAL_HIDE_DOCS_AND_API_KEY]?.value?.trim(),
+    generalSettings[GENERAL_LIFI_API_KEY]?.value?.trim(),
   )
 }
 
@@ -658,7 +645,6 @@ export function getThemeSiteSettingsFormState(allSettings?: SettingsMap): ThemeS
 
   const normalized = normalizeThemeSiteConfig({
     siteNameValue: generalSettings?.[THEME_SITE_NAME_KEY]?.value ?? defaultSite.name,
-    hideDocsAndApiValue: generalSettings?.[GENERAL_HIDE_DOCS_AND_API_KEY]?.value,
     siteDescriptionValue: generalSettings?.[THEME_SITE_DESCRIPTION_KEY]?.value ?? defaultSite.description,
     logoModeValue: generalSettings?.[THEME_SITE_LOGO_MODE_KEY]?.value ?? defaultSite.logoMode,
     logoSvgValue: generalSettings?.[THEME_SITE_LOGO_SVG_KEY]?.value ?? defaultSite.logoSvg,
@@ -700,7 +686,6 @@ export function getThemeSiteSettingsFormState(allSettings?: SettingsMap): ThemeS
   if (normalized.data) {
     return {
       siteName: normalized.data.siteNameValue,
-      hideDocsAndApi: normalized.data.hideDocsAndApi,
       siteDescription: normalized.data.siteDescriptionValue,
       logoMode: normalized.data.logoModeValue,
       logoSvg: normalized.data.logoSvgValue,
@@ -726,7 +711,6 @@ export function getThemeSiteSettingsFormState(allSettings?: SettingsMap): ThemeS
 
   return {
     siteName: defaultSite.name,
-    hideDocsAndApi: false,
     siteDescription: defaultSite.description,
     logoMode: defaultSite.logoMode,
     logoSvg: defaultSite.logoSvg,
@@ -770,7 +754,6 @@ export function validateThemeSettingsInput(params: {
 
 export function validateThemeSiteSettingsInput(params: {
   siteName: string | null | undefined
-  hideDocsAndApi?: string | null | undefined
   siteDescription: string | null | undefined
   logoMode: string | null | undefined
   logoSvg: string | null | undefined
@@ -793,7 +776,6 @@ export function validateThemeSiteSettingsInput(params: {
 }): ThemeSiteSettingsValidationResult {
   return normalizeThemeSiteConfig({
     siteNameValue: params.siteName,
-    hideDocsAndApiValue: params.hideDocsAndApi,
     siteDescriptionValue: params.siteDescription,
     logoModeValue: params.logoMode,
     logoSvgValue: params.logoSvg,
@@ -868,11 +850,10 @@ async function loadCachedRuntimeThemeState(): Promise<RuntimeThemeState> {
 
   const normalizedSite = hasSite
     ? normalizeThemeSiteConfig({
-        siteNameValue: generalSettings?.[THEME_SITE_NAME_KEY]?.value || DEFAULT_THEME_SITE_NAME,
-        hideDocsAndApiValue: generalSettings?.[GENERAL_HIDE_DOCS_AND_API_KEY]?.value,
-        siteDescriptionValue: generalSettings?.[THEME_SITE_DESCRIPTION_KEY]?.value || DEFAULT_THEME_SITE_DESCRIPTION,
-        logoModeValue: generalSettings?.[THEME_SITE_LOGO_MODE_KEY]?.value || 'svg',
-        logoSvgValue: generalSettings?.[THEME_SITE_LOGO_SVG_KEY]?.value || DEFAULT_THEME_SITE_LOGO_SVG,
+        siteNameValue: generalSettings?.[THEME_SITE_NAME_KEY]?.value,
+        siteDescriptionValue: generalSettings?.[THEME_SITE_DESCRIPTION_KEY]?.value,
+        logoModeValue: generalSettings?.[THEME_SITE_LOGO_MODE_KEY]?.value,
+        logoSvgValue: generalSettings?.[THEME_SITE_LOGO_SVG_KEY]?.value,
         logoImagePathValue: generalSettings?.[THEME_SITE_LOGO_IMAGE_PATH_KEY]?.value,
         pwaIcon192PathValue: generalSettings?.[GENERAL_PWA_ICON_192_PATH_KEY]?.value,
         pwaIcon512PathValue: generalSettings?.[GENERAL_PWA_ICON_512_PATH_KEY]?.value,

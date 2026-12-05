@@ -45,7 +45,7 @@ import {
   validateSumsubInput,
 } from '@/lib/sumsub/settings'
 import { parseTermsOfServiceTranslations } from '@/lib/terms-of-service'
-import { GENERAL_HIDE_DOCS_AND_API_KEY, validateThemeSiteSettingsInput } from '@/lib/theme-settings'
+import { validateThemeSiteSettingsInput } from '@/lib/theme-settings'
 
 const MAX_LOGO_FILE_SIZE = 2 * 1024 * 1024
 const ACCEPTED_LOGO_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/svg+xml']
@@ -760,7 +760,6 @@ async function updateGeneralSettingsActionImpl(
   const hasTermsOfServicePayload = typeof termsOfServiceTranslationsRaw === 'string'
 
   const siteName = typeof siteNameRaw === 'string' ? siteNameRaw : ''
-  const hideDocsAndApiRaw = formData.get('hide_docs_and_api')
   const siteDescription = typeof siteDescriptionRaw === 'string' ? siteDescriptionRaw : ''
   let logoMode = typeof logoModeRaw === 'string' ? logoModeRaw : ''
   let logoSvg = typeof logoSvgRaw === 'string' ? logoSvgRaw : ''
@@ -962,7 +961,6 @@ async function updateGeneralSettingsActionImpl(
 
   const validated = validateThemeSiteSettingsInput({
     siteName,
-    hideDocsAndApi: typeof hideDocsAndApiRaw === 'string' ? hideDocsAndApiRaw : '',
     siteDescription,
     logoMode,
     logoSvg,
@@ -1055,7 +1053,6 @@ async function updateGeneralSettingsActionImpl(
 
   const settingsToUpdate = [
     { group: 'general', key: 'site_name', value: validated.data.siteNameValue },
-    { group: 'general', key: GENERAL_HIDE_DOCS_AND_API_KEY, value: validated.data.hideDocsAndApiValue },
     { group: 'general', key: 'site_description', value: validated.data.siteDescriptionValue },
     { group: 'general', key: 'site_logo_mode', value: validated.data.logoModeValue },
     { group: 'general', key: 'site_logo_svg', value: validated.data.logoSvgValue },

@@ -32,10 +32,10 @@ import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle } from '@
 import { Skeleton } from '@/components/ui/skeleton'
 import { toast } from '@/components/ui/toast'
 import { useAppKit } from '@/hooks/useAppKit'
+import { useBalance } from '@/hooks/useBalance'
 import { useHasHydrated } from '@/hooks/useHasHydrated'
-import { useSiteIdentity } from '@/hooks/useSiteIdentity'
+import { usePortfolioValue } from '@/hooks/usePortfolioValue'
 import { usePwaInstall } from '@/hooks/usePwaInstall'
-import { useWalletBalance } from '@/hooks/useWalletBalance'
 import { LOCALE_LABELS, LOOP_LABELS, normalizeEnabledLocales, SUPPORTED_LOCALES } from '@/i18n/locales'
 import { Link, usePathname, useRouter } from '@/i18n/navigation'
 import { authClient } from '@/lib/auth-client'
@@ -89,7 +89,6 @@ function useMobileBottomNavState() {
 
 function MobileBottomNavContent({ pathname }: MobileBottomNavContentProps) {
   const t = useExtracted()
-  const site = useSiteIdentity()
   const router = useRouter()
   const { open: openAppKit } = useAppKit()
   const { data: session } = useSession()
@@ -275,27 +274,23 @@ function MobileBottomNavContent({ pathname }: MobileBottomNavContentProps) {
                   {t('Leaderboard')}
                 </DrawerClose>
 
-                {!site.hideDocsAndApi && (
-                  <>
-                    <div className="mx-4 h-px bg-border/70" />
+                <div className="mx-4 h-px bg-border/70" />
 
-                    <DrawerClose
-                      nativeButton={false}
-                      render={
-                        <Link
-                          href="/docs/api-reference"
-                          target="_blank"
-                          prefetch={false}
-                          rel="noreferrer"
-                          className="flex items-center gap-3 px-4 py-3 text-sm font-semibold"
-                        />
-                      }
-                    >
-                      <UnplugIcon className="size-4 text-pink-500" />
-                      {t('APIs')}
-                    </DrawerClose>
-                  </>
-                )}
+                <DrawerClose
+                  nativeButton={false}
+                  render={
+                    <Link
+                      href="/docs/api-reference"
+                      target="_blank"
+                      prefetch={false}
+                      rel="noreferrer"
+                      className="flex items-center gap-3 px-4 py-3 text-sm font-semibold"
+                    />
+                  }
+                >
+                  <UnplugIcon className="size-4 text-pink-500" />
+                  {t('APIs')}
+                </DrawerClose>
               </div>
 
               <div className="rounded-2xl border border-border/70 px-4 py-3">
@@ -321,26 +316,22 @@ function MobileBottomNavContent({ pathname }: MobileBottomNavContentProps) {
                   {t('How it works')}
                 </DrawerClose>
 
-                {!site.hideDocsAndApi && (
-                  <>
-                    <div className="mx-4 h-px bg-border/70" />
+                <div className="mx-4 h-px bg-border/70" />
 
-                    <DrawerClose
-                      nativeButton={false}
-                      render={
-                        <Link
-                          href="/docs"
-                          target="_blank"
-                          prefetch={false}
-                          className="flex items-center gap-3 px-4 py-3 text-sm font-semibold"
-                        />
-                      }
-                    >
-                      <BookOpenIcon className="size-4 text-muted-foreground" />
-                      {t('Documentation')}
-                    </DrawerClose>
-                  </>
-                )}
+                <DrawerClose
+                  nativeButton={false}
+                  render={
+                    <Link
+                      href="/docs"
+                      target="_blank"
+                      prefetch={false}
+                      className="flex items-center gap-3 px-4 py-3 text-sm font-semibold"
+                    />
+                  }
+                >
+                  <BookOpenIcon className="size-4 text-muted-foreground" />
+                  {t('Documentation')}
+                </DrawerClose>
 
                 <div className="mx-4 h-px bg-border/70" />
 
@@ -379,7 +370,7 @@ function MobileBottomNavContent({ pathname }: MobileBottomNavContentProps) {
           <div className="grid h-16.5 grid-cols-4">
             <MobileNavLink href="/" label={t('Home')} active={pathname === '/'} icon={HouseIcon} />
             <MobileNavButton label={t('Search')} active={isSearchOpen} onClick={handleSearchAction} icon={SearchIcon} />
-            <MobileNavLink href="/jogos" label={t('Games')} active={pathname === '/jogos' || (pathname?.startsWith('/jogos/') ?? false)} icon={SparkleIcon} />
+            <MobileNavLink href="/new" label={t('New')} active={pathname === '/new'} icon={SparkleIcon} />
             {isAuthenticated ? (
               <MobilePortfolioNavLink active={pathname?.startsWith('/portfolio') ?? false} />
             ) : (
@@ -422,12 +413,14 @@ function MobileNavLink({ active, href, icon: Icon, label }: MobileNavLinkProps) 
 
 function MobilePortfolioNavLink({ active }: { active: boolean }) {
   const t = useExtracted()
-  // Este modo roda com carteira em reais no Postgres; o saldo exibido é o
-  // mesmo da carteira (e não o saldo onchain, que não existe aqui).
-  const { balanceCents, isLoading } = useWalletBalance()
+  const { balance, isLoadingBalance } = useBalance()
+  const { isLoading, value: positionsValue } = usePortfolioValue()
   const areValuesHidden = usePortfolioValueVisibility((state) => state.isHidden)
-  const isLoadingValue = isLoading
-  const portfolioValueLabel = Number.isFinite(balanceCents) ? formatCompactCurrency(balanceCents / 100) : 'R$0.00'
+  const isLoadingValue = isLoadingBalance || isLoading
+  const totalPortfolioValue = (positionsValue ?? 0) + (balance?.raw ?? 0)
+  const portfolioValueLabel = Number.isFinite(totalPortfolioValue)
+    ? formatCompactCurrency(totalPortfolioValue)
+    : '$0.00'
 
   return (
     <Link

@@ -44,7 +44,7 @@ export async function fetchAffiliateSettingsFromAPI(): Promise<AffiliateDataResu
     }
 
     const apiData: AffiliateSettingsResponse = await response.json()
-    const operatorSharePercent = Math.max(0, 100 - apiData.affiliateSharePercent)
+    const operatorSharePercent = 100 - apiData.affiliateSharePercent
 
     const formattedData: FormattedAffiliateSettings = {
       builderTakerSharePercent: formatPercent(apiData.builderTakerSharePercent, { includeSymbol: false }),

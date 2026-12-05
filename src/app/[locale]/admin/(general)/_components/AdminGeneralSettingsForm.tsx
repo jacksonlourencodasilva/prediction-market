@@ -98,7 +98,6 @@ function AdminGeneralSettingsFormInner({
   const resolvedInitialHomeFeaturedSettings = initialHomeFeaturedSettings ?? DEFAULT_HOME_FEATURED_SETTINGS
   const resolvedInitialHomeFeaturedEvents = initialHomeFeaturedEvents ?? []
   const initialSiteName = initialThemeSiteSettings.siteName
-  const initialHideDocsAndApi = initialThemeSiteSettings.hideDocsAndApi
   const initialSiteDescription = initialThemeSiteSettings.siteDescription
   const initialLogoMode = initialThemeSiteSettings.logoMode
   const initialLogoSvg = initialThemeSiteSettings.logoSvg
@@ -169,7 +168,6 @@ function AdminGeneralSettingsFormInner({
   )
   const [state, formAction, isPending] = useActionState(submitGeneralSettingsAction, initialState)
   const [siteName, setSiteName] = useState(initialSiteName)
-  const [hideDocsAndApi, setHideDocsAndApi] = useState(initialHideDocsAndApi)
   const [siteDescription, setSiteDescription] = useState(initialSiteDescription)
   const [logoMode, setLogoMode] = useState(initialLogoMode)
   const [logoSvg, setLogoSvg] = useState(initialLogoSvg)
@@ -410,7 +408,6 @@ function AdminGeneralSettingsFormInner({
       <input type="hidden" name="pwa_icon_192_path" value={pwaIcon192Path} />
       <input type="hidden" name="pwa_icon_512_path" value={pwaIcon512Path} />
       <input type="hidden" name="market_context_enabled" value={String(marketContextEnabled)} />
-      <input type="hidden" name="hide_docs_and_api" value={String(hideDocsAndApi)} />
       <input type="hidden" name="market_context_prompt" value={marketContextPrompt} />
       {hasTermsOfServiceChanges ? (
         <input type="hidden" name="terms_of_service_translations_json" value={serializedTermsOfServiceTranslations} />
@@ -582,18 +579,6 @@ function AdminGeneralSettingsFormInner({
           onToggleBlockedCountry={handleToggleBlockedCountry}
           onClearBlockedCountries={handleClearBlockedCountries}
         />
-
-        <SettingsCategoryDivider label={t('Home navigation')} />
-        <label className="flex items-center gap-3 text-sm font-medium text-foreground">
-          <input
-            type="checkbox"
-            checked={hideDocsAndApi}
-            onChange={(event) => setHideDocsAndApi(event.target.checked)}
-            disabled={isPending}
-            className="size-4 rounded border-border"
-          />
-          {t('Hide API and Docs pages from the home navigation')}
-        </label>
       </div>
 
       {state.error && <InputError message={state.error} />}
